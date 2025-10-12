@@ -14,11 +14,20 @@ public partial class PlotOutlineTab : UserControl
     private bool _isUpdatingPlotPoint = false;
 
     public event EventHandler? DataChanged;
+    public event EventHandler? NavigateToTab;
+    public event EventHandler? NavigateToDashboard;
+    public event EventHandler? ShowBookInfo;
 
     public PlotOutlineTab()
     {
         InitializeComponent();
         PlotPointListBox.ItemsSource = _plotPoints;
+        
+        // Wire up navigation bar events
+        NavigationBar.SetActiveTab(2); // Plot Outline tab
+        NavigationBar.NavigateToTab += (s, e) => NavigateToTab?.Invoke(s, e);
+        NavigationBar.NavigateToDashboard += (s, e) => NavigateToDashboard?.Invoke(s, e);
+        NavigationBar.ShowBookInfo += (s, e) => ShowBookInfo?.Invoke(s, e);
     }
 
     public void LoadPlotPoints(List<PlotPoint> plotPoints)

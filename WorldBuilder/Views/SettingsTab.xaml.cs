@@ -14,11 +14,20 @@ public partial class SettingsTab : UserControl
     private bool _isUpdatingSetting = false;
 
     public event EventHandler? DataChanged;
+    public event EventHandler? NavigateToTab;
+    public event EventHandler? NavigateToDashboard;
+    public event EventHandler? ShowBookInfo;
 
     public SettingsTab()
     {
         InitializeComponent();
         SettingListBox.ItemsSource = _settings;
+        
+        // Wire up navigation bar events
+        NavigationBar.SetActiveTab(3); // Settings tab
+        NavigationBar.NavigateToTab += (s, e) => NavigateToTab?.Invoke(s, e);
+        NavigationBar.NavigateToDashboard += (s, e) => NavigateToDashboard?.Invoke(s, e);
+        NavigationBar.ShowBookInfo += (s, e) => ShowBookInfo?.Invoke(s, e);
     }
 
     public void LoadSettings(List<Setting> settings)

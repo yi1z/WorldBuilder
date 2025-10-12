@@ -41,10 +41,22 @@ public partial class MainWindow : Window
         PlotOutlineTab.DataChanged += Tab_DataChanged;
         SettingsTab.DataChanged += Tab_DataChanged;
 
-        // Subscribe to navigation events from MainWritingTab
-        MainWritingTab.NavigateToTab += MainWritingTab_NavigateToTab;
-        MainWritingTab.NavigateToDashboard += MainWritingTab_NavigateToDashboard;
-        MainWritingTab.ShowBookInfo += MainWritingTab_ShowBookInfo;
+        // Subscribe to navigation events from all tabs
+        MainWritingTab.NavigateToTab += Tab_NavigateToTab;
+        MainWritingTab.NavigateToDashboard += Tab_NavigateToDashboard;
+        MainWritingTab.ShowBookInfo += Tab_ShowBookInfo;
+        
+        CharactersTab.NavigateToTab += Tab_NavigateToTab;
+        CharactersTab.NavigateToDashboard += Tab_NavigateToDashboard;
+        CharactersTab.ShowBookInfo += Tab_ShowBookInfo;
+        
+        PlotOutlineTab.NavigateToTab += Tab_NavigateToTab;
+        PlotOutlineTab.NavigateToDashboard += Tab_NavigateToDashboard;
+        PlotOutlineTab.ShowBookInfo += Tab_ShowBookInfo;
+        
+        SettingsTab.NavigateToTab += Tab_NavigateToTab;
+        SettingsTab.NavigateToDashboard += Tab_NavigateToDashboard;
+        SettingsTab.ShowBookInfo += Tab_ShowBookInfo;
 
         _ = LoadDataAsync(); // Load saved data on startup
     }
@@ -160,7 +172,7 @@ public partial class MainWindow : Window
 
     #region Navigation Handlers
 
-    private void MainWritingTab_NavigateToTab(object? sender, EventArgs e)
+    private void Tab_NavigateToTab(object? sender, EventArgs e)
     {
         if (e is Views.TabNavigationEventArgs args)
         {
@@ -177,12 +189,12 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void MainWritingTab_NavigateToDashboard(object? sender, EventArgs e)
+    private async void Tab_NavigateToDashboard(object? sender, EventArgs e)
     {
         await BackToDashboard();
     }
 
-    private void MainWritingTab_ShowBookInfo(object? sender, EventArgs e)
+    private void Tab_ShowBookInfo(object? sender, EventArgs e)
     {
         BookInfo_Click(this, new RoutedEventArgs());
     }

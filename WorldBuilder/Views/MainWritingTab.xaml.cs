@@ -27,6 +27,12 @@ public partial class MainWritingTab : UserControl
         StructureTreeView.ItemsSource = _volumes;
         UpdateEmptyState();
         UpdateStructureCount();
+        
+        // Wire up navigation bar events
+        NavigationBar.SetActiveTab(0); // Main Writing tab
+        NavigationBar.NavigateToTab += (s, e) => NavigateToTab?.Invoke(s, e);
+        NavigationBar.NavigateToDashboard += (s, e) => NavigateToDashboard?.Invoke(s, e);
+        NavigationBar.ShowBookInfo += (s, e) => ShowBookInfo?.Invoke(s, e);
     }
 
     public void LoadVolumes(List<Volume> volumes)
@@ -730,30 +736,6 @@ public partial class MainWritingTab : UserControl
 
     #endregion
 
-    #region Navigation Handlers
-
-    private void BackToDashboard_Click(object sender, RoutedEventArgs e)
-    {
-        // Disable the button immediately to prevent multiple clicks
-        BackToDashboardButton.IsEnabled = false;
-        NavigateToDashboard?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void NavTab_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button button && button.Tag is string tabIndex)
-        {
-            NavigateToTab?.Invoke(this, new TabNavigationEventArgs(int.Parse(tabIndex)));
-        }
-    }
-
-    private void BookInfo_Click(object sender, RoutedEventArgs e)
-    {
-        ShowBookInfo?.Invoke(this, EventArgs.Empty);
-    }
-
-    #endregion
-
     #region Status Bar Methods
 
     public void UpdateStatus(string message)
@@ -776,15 +758,5 @@ public partial class MainWritingTab : UserControl
     private void OnDataChanged()
     {
         DataChanged?.Invoke(this, EventArgs.Empty);
-    }
-}
-
-public class TabNavigationEventArgs : EventArgs
-{
-    public int TabIndex { get; }
-
-    public TabNavigationEventArgs(int tabIndex)
-    {
-        TabIndex = tabIndex;
     }
 }

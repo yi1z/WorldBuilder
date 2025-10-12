@@ -9,11 +9,41 @@
             <ResourceDictionary.MergedDictionaries>
                 <!-- Material Design -->
                 <materialDesign:BundledTheme BaseTheme="Light" 
-                                            PrimaryColor="DeepPurple" 
+                                            PrimaryColor="LightBlue" 
                                             SecondaryColor="Amber" />
 
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            
+            <!-- Color Palette -->
+            
+            <!-- Grayscale Colors (for MainWritingTab) -->
+            <SolidColorBrush x:Key="Color.Gray.900" Color="#24292E"/>
+            <SolidColorBrush x:Key="Color.Gray.800" Color="#2F363D"/>
+            <SolidColorBrush x:Key="Color.Gray.700" Color="#444D56"/>
+            <SolidColorBrush x:Key="Color.Gray.600" Color="#586069"/>
+            <SolidColorBrush x:Key="Color.Gray.500" Color="#6A737D"/>
+            <SolidColorBrush x:Key="Color.Gray.400" Color="#959DA5"/>
+            <SolidColorBrush x:Key="Color.Gray.300" Color="#D1D5DA"/>
+            <SolidColorBrush x:Key="Color.Gray.200" Color="#E1E4E8"/>
+            <SolidColorBrush x:Key="Color.Gray.150" Color="#EBEDEF"/>
+            <SolidColorBrush x:Key="Color.Gray.100" Color="#F6F8FA"/>
+            <SolidColorBrush x:Key="Color.Gray.50" Color="#FAFBFC"/>
+            <SolidColorBrush x:Key="Color.White" Color="#FFFFFF"/>
+            
+            <!-- Additional Grayscale Variations -->
+            <SolidColorBrush x:Key="Color.Gray.999" Color="#999999"/>
+            
+            <!-- Accent Colors (for other tabs) -->
+            <SolidColorBrush x:Key="Color.Primary" Color="#6A5ACD"/>
+            <SolidColorBrush x:Key="Color.Primary.Light" Color="#7B68EE"/>
+            <SolidColorBrush x:Key="Color.Primary.Lighter" Color="#E0E0FF"/>
+            <SolidColorBrush x:Key="Color.Primary.Dark" Color="#5A4ABD"/>
+            <SolidColorBrush x:Key="Color.Primary.Transparent" Color="#F0F0FF"/>
+            
+            <SolidColorBrush x:Key="Color.Orange" Color="#FFA726"/>
+            <SolidColorBrush x:Key="Color.Green" Color="#66BB6A"/>
+            
         </ResourceDictionary>
     </Application.Resources>
 </Application>
