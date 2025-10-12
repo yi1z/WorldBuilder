@@ -4,8 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:views="clr-namespace:WorldBuilder.Views"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="1000">
+             d:DesignHeight="600" d:DesignWidth="1000"
+             Background="{StaticResource Color.Gray.50}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -18,68 +20,278 @@
         
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="300" MinWidth="200" MaxWidth="500"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-        <!-- Character List -->
-        <Grid Grid.Column="0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+            <!-- Character List Sidebar -->
+            <Grid Grid.Column="0">
+                <Border
+                    Background="{StaticResource Color.White}"
+                    BorderBrush="{StaticResource Color.Gray.200}"
+                    BorderThickness="0,0,1,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-            <TextBlock Grid.Row="0" Text="Characters:" 
-                       FontSize="16" FontWeight="Bold" Margin="10"/>
+                        <!-- Header -->
+                        <Border Grid.Row="0" 
+                            Background="{StaticResource Color.Gray.100}"
+                            Padding="20,18">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="AccountMultiple" 
+                                                            Width="24" Height="24"
+                                                            Foreground="{StaticResource Color.Gray.700}"
+                                                            VerticalAlignment="Center"
+                                                            Margin="0,0,10,0"/>
+                                    <TextBlock Text="Characters" 
+                                            FontSize="18" 
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource Color.Gray.700}"
+                                            VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock x:Name="CharacterCountText"
+                                        Text="0 characters"
+                                        FontSize="12"
+                                        Foreground="{StaticResource Color.Gray.700}"
+                                        Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
 
-            <ListBox x:Name="CharacterListBox" Grid.Row="1" 
-                     Margin="10,0,10,10"
-                     SelectionChanged="CharacterListBox_SelectionChanged"
-                     DisplayMemberPath="Name"/>
+                        <!-- Character List -->
+                        <ScrollViewer Grid.Row="1" 
+                                    VerticalScrollBarVisibility="Auto"
+                                    Margin="0">
+                            <ScrollViewer.Resources>
+                                <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+                            </ScrollViewer.Resources>
+                            <ItemsControl x:Name="CharacterListBox" 
+                                         Margin="12,12,12,12">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="Transparent"
+                                            Padding="8,8"
+                                            Margin="0,2"
+                                            CornerRadius="4"
+                                            x:Name="CharacterContainer"
+                                            MouseLeftButtonUp="CharacterItem_Click"
+                                            Tag="{Binding}"
+                                            Cursor="Hand">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                
+                                                <materialDesign:PackIcon Grid.Column="0"
+                                                                        Kind="Account" 
+                                                                        Width="20" Height="20"
+                                                                        Foreground="{StaticResource Color.Gray.600}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,0,12,0"/>
+                                                
+                                                <TextBlock Grid.Column="1"
+                                                        Text="{Binding Name}" 
+                                                        FontSize="14"
+                                                        Foreground="{StaticResource Color.Gray.900}"
+                                                        VerticalAlignment="Center"
+                                                        FontWeight="Medium"
+                                                        Margin="0,0,8,0"/>
+                                                
+                                                <Button Grid.Column="2"
+                                                        Style="{StaticResource MaterialDesignFlatButton}"
+                                                        ToolTip="Delete Character"
+                                                        Width="32" Height="32"
+                                                        Padding="0"
+                                                        Click="DeleteCharacter_Click"
+                                                        Tag="{Binding}"
+                                                        Visibility="Collapsed"
+                                                        x:Name="DeleteButton">
+                                                    <materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18"/>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <Trigger SourceName="CharacterContainer" Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="CharacterContainer" Property="Background" Value="{StaticResource Color.Gray.100}"/>
+                                                <Setter TargetName="DeleteButton" Property="Visibility" Value="Visible"/>
+                                            </Trigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
 
-            <StackPanel Grid.Row="2" Orientation="Horizontal" 
-                        HorizontalAlignment="Center" Margin="10">
-                <Button Content="Add" Width="80" Height="30" 
-                        Margin="5" Click="AddCharacter_Click"/>
-                <Button Content="Delete" Width="80" Height="30" 
-                        Margin="5" Click="DeleteCharacter_Click"/>
-            </StackPanel>
-        </Grid>
-
-        <!-- Character Details -->
-        <Grid Grid.Column="1" Margin="10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <TextBlock Grid.Row="0" Text="Character Details:" 
-                       FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
-
-            <TextBlock Grid.Row="1" Text="Name:" Margin="0,5"/>
-            <TextBox x:Name="CharacterNameTextBox" Grid.Row="2" 
-                     Margin="0,5" Height="30" FontSize="14"
-                     TextChanged="CharacterName_TextChanged"/>
-
-            <Grid Grid.Row="3" Margin="0,10,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <TextBlock Grid.Row="0" Text="Description:" Margin="0,5"/>
-                <TextBox x:Name="CharacterDescriptionTextBox" Grid.Row="1" 
-                         Margin="0,5" 
-                         AcceptsReturn="True" 
-                         TextWrapping="Wrap"
-                         VerticalScrollBarVisibility="Auto"
-                         FontSize="14"
-                         TextChanged="CharacterDescription_TextChanged"/>
+                        <!-- Add Character Button -->
+                        <Border Grid.Row="2"
+                            Background="{StaticResource Color.White}"
+                            BorderBrush="{StaticResource Color.Gray.200}"
+                            BorderThickness="0,1,0,0"
+                            Padding="16,12">
+                            <Button Style="{StaticResource MaterialDesignFlatButton}"
+                                    ToolTip="Add Character"
+                                    Height="40"
+                                    Padding="16,0"
+                                    Click="AddCharacter_Click"
+                                    HorizontalAlignment="Stretch">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="Plus" Width="20" Height="20" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Add Character" FontSize="14" FontWeight="Medium"/>
+                                </StackPanel>
+                            </Button>
+                        </Border>
+                    </Grid>
+                </Border>
             </Grid>
-        </Grid>
+
+            <!-- GridSplitter -->
+            <GridSplitter Grid.Column="1"
+                         Width="5"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Stretch"
+                         Background="Transparent"
+                         ShowsPreview="False"
+                         Cursor="SizeWE"/>
+
+            <!-- Character Details Form -->
+            <Grid Grid.Column="2">
+                <Border Background="{StaticResource Color.White}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+                        </ScrollViewer.Resources>
+                        <Grid Margin="40,40,40,40">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Header -->
+                            <StackPanel Grid.Row="0" Margin="0,0,0,32">
+                                <TextBlock Text="Character Details" 
+                                           FontSize="24" 
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource Color.Gray.900}"/>
+                                <TextBlock Text="Create and manage your character profiles"
+                                           FontSize="14"
+                                           Foreground="{StaticResource Color.Gray.600}"
+                                           Margin="0,8,0,0"/>
+                            </StackPanel>
+
+                            <!-- Name -->
+                            <StackPanel Grid.Row="1" Margin="0,0,0,24">
+                                <TextBlock Text="Name *" 
+                                           FontWeight="SemiBold" 
+                                           FontSize="13"
+                                           Foreground="{StaticResource Color.Gray.700}"
+                                           Margin="0,0,0,8"/>
+                                <TextBox x:Name="CharacterNameTextBox" 
+                                         Height="42" 
+                                         FontSize="14"
+                                         Padding="12,10"
+                                         BorderBrush="{StaticResource Color.Gray.300}"
+                                         BorderThickness="1"
+                                         TextChanged="CharacterName_TextChanged"/>
+                            </StackPanel>
+
+                            <!-- Entries Header -->
+                            <Grid Grid.Row="2" Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="Character Entries" 
+                                           FontWeight="SemiBold" 
+                                           FontSize="16"
+                                           Foreground="{StaticResource Color.Gray.900}"
+                                           VerticalAlignment="Center"/>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource MaterialDesignFlatButton}"
+                                        ToolTip="Add Entry"
+                                        Height="36"
+                                        Padding="12,0"
+                                        Click="AddEntry_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Plus" Width="18" Height="18" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Add Entry" FontSize="13" FontWeight="Medium"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <!-- Entries List -->
+                            <ItemsControl Grid.Row="3" 
+                                         x:Name="EntriesListBox"
+                                         Margin="0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource Color.Gray.50}"
+                                                BorderBrush="{StaticResource Color.Gray.200}"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="16"
+                                                Margin="0,0,0,12">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                
+                                                <Grid Grid.Row="0" Margin="0,0,0,12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    
+                                                    <TextBox Grid.Column="0"
+                                                             Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}"
+                                                             Height="36"
+                                                             FontSize="13"
+                                                             Padding="10,8"
+                                                             BorderBrush="{StaticResource Color.Gray.300}"
+                                                             BorderThickness="1"
+                                                             materialDesign:HintAssist.Hint="Entry Label"
+                                                             Margin="0,0,8,0"/>
+                                                    
+                                                    <Button Grid.Column="1"
+                                                            Style="{StaticResource MaterialDesignFlatButton}"
+                                                            ToolTip="Delete Entry"
+                                                            Width="36" Height="36"
+                                                            Padding="0"
+                                                            Click="DeleteEntry_Click"
+                                                            Tag="{Binding}">
+                                                        <materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18"/>
+                                                    </Button>
+                                                </Grid>
+                                                
+                                                <TextBox Grid.Row="1"
+                                                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                                         Height="100"
+                                                         AcceptsReturn="True"
+                                                         TextWrapping="Wrap"
+                                                         VerticalScrollBarVisibility="Auto"
+                                                         FontSize="14"
+                                                         Padding="10,8"
+                                                         BorderBrush="{StaticResource Color.Gray.300}"
+                                                         BorderThickness="1"
+                                                         materialDesign:HintAssist.Hint="Entry Value"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>
