@@ -2,6 +2,10 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Animation;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.IO;
+using System.Text;
 using WorldBuilder.Models;
 
 namespace WorldBuilder.Views;
@@ -391,9 +395,49 @@ public partial class MainWritingTab : UserControl
     {
         if (!_isUpdatingChapter && _currentChapter != null)
         {
-            _currentChapter.Content = MainWritingTextBox.Text;
+            _currentChapter.Content = GetRichTextContent();
             UpdateStatistics();
             OnDataChanged();
+        }
+    }
+
+    private string GetRichTextContent()
+    {
+        TextRange textRange = new TextRange(
+            MainWritingTextBox.Document.ContentStart,
+            MainWritingTextBox.Document.ContentEnd);
+        
+        using (MemoryStream ms = new MemoryStream())
+        {
+            textRange.Save(ms, DataFormats.Xaml);
+            return Encoding.UTF8.GetString(ms.ToArray());
+        }
+    }
+
+    private void SetRichTextContent(string xamlContent)
+    {
+        if (string.IsNullOrWhiteSpace(xamlContent))
+        {
+            MainWritingTextBox.Document.Blocks.Clear();
+            return;
+        }
+
+        try
+        {
+            byte[] byteArray = Encoding.UTF8.GetBytes(xamlContent);
+            using (MemoryStream ms = new MemoryStream(byteArray))
+            {
+                TextRange textRange = new TextRange(
+                    MainWritingTextBox.Document.ContentStart,
+                    MainWritingTextBox.Document.ContentEnd);
+                textRange.Load(ms, DataFormats.Xaml);
+            }
+        }
+        catch
+        {
+            // If it's not XAML, treat it as plain text (for backwards compatibility)
+            MainWritingTextBox.Document.Blocks.Clear();
+            MainWritingTextBox.Document.Blocks.Add(new Paragraph(new Run(xamlContent)));
         }
     }
 
@@ -426,7 +470,7 @@ public partial class MainWritingTab : UserControl
         {
             // Update content
             ChapterTitleTextBox.Text = chapter.Title;
-            MainWritingTextBox.Text = chapter.Content;
+            SetRichTextContent(chapter.Content);
             ChapterTitleTextBox.IsEnabled = true;
             MainWritingTextBox.IsEnabled = true;
             UpdateStatistics();
@@ -471,7 +515,7 @@ public partial class MainWritingTab : UserControl
         _isUpdatingChapter = true;
         
         ChapterTitleTextBox.Clear();
-        MainWritingTextBox.Clear();
+        MainWritingTextBox.Document.Blocks.Clear();
         ChapterTitleTextBox.IsEnabled = false;
         MainWritingTextBox.IsEnabled = false;
         
@@ -491,15 +535,19 @@ public partial class MainWritingTab : UserControl
 
     private void UpdateStatistics()
     {
-        if (string.IsNullOrWhiteSpace(MainWritingTextBox.Text))
+        TextRange textRange = new TextRange(
+            MainWritingTextBox.Document.ContentStart,
+            MainWritingTextBox.Document.ContentEnd);
+        
+        string text = textRange.Text.Trim();
+        
+        if (string.IsNullOrWhiteSpace(text))
         {
             WordCountChip.Text = "0 words";
             CharCountChip.Text = "0 chars";
             ReadingTimeChip.Text = "0 min read";
             return;
         }
-
-        var text = MainWritingTextBox.Text.Trim();
         
         // Count words
         var words = text.Split(new[] { ' ', '\r', '\n', '\t' }, 
@@ -751,6 +799,256 @@ public partial class MainWritingTab : UserControl
     public void UpdateLastSaved(DateTime lastSaved)
     {
         LastSavedTextBlock.Text = $"Last saved: {lastSaved:HH:mm:ss}";
+    }
+
+    #endregion
+
+    #region Formatting Methods
+
+    private void MainWritingTextBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        // Handle Ctrl+B for Bold
+        if (e.Key == System.Windows.Input.Key.B && 
+            (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control) == System.Windows.Input.ModifierKeys.Control)
+        {
+            e.Handled = true;
+            Bold_Click(sender, e);
+        }
+        // Handle Ctrl+I for Italic
+        else if (e.Key == System.Windows.Input.Key.I && 
+                 (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control) == System.Windows.Input.ModifierKeys.Control)
+        {
+            e.Handled = true;
+            Italic_Click(sender, e);
+        }
+        // Handle Ctrl+U for Underline
+        else if (e.Key == System.Windows.Input.Key.U && 
+                 (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control) == System.Windows.Input.ModifierKeys.Control)
+        {
+            e.Handled = true;
+            Underline_Click(sender, e);
+        }
+    }
+
+    private void Bold_Click(object sender, RoutedEventArgs e)
+    {
+        ToggleSelectionBold();
+    }
+
+    private void Italic_Click(object sender, RoutedEventArgs e)
+    {
+        ToggleSelectionItalic();
+    }
+
+    private void Underline_Click(object sender, RoutedEventArgs e)
+    {
+        ToggleSelectionUnderline();
+    }
+
+    private void ToggleSelectionBold()
+    {
+        if (_currentChapter == null) return;
+
+        var selection = MainWritingTextBox.Selection;
+        if (!selection.IsEmpty)
+        {
+            var currentWeight = selection.GetPropertyValue(TextElement.FontWeightProperty);
+            var newWeight = (currentWeight != DependencyProperty.UnsetValue && 
+                           (FontWeight)currentWeight == FontWeights.Bold) 
+                           ? FontWeights.Normal : FontWeights.Bold;
+            selection.ApplyPropertyValue(TextElement.FontWeightProperty, newWeight);
+        }
+        
+        MainWritingTextBox.Focus();
+    }
+
+    private void ToggleSelectionItalic()
+    {
+        if (_currentChapter == null) return;
+
+        var selection = MainWritingTextBox.Selection;
+        if (!selection.IsEmpty)
+        {
+            var currentStyle = selection.GetPropertyValue(TextElement.FontStyleProperty);
+            var newStyle = (currentStyle != DependencyProperty.UnsetValue && 
+                          (FontStyle)currentStyle == FontStyles.Italic) 
+                          ? FontStyles.Normal : FontStyles.Italic;
+            selection.ApplyPropertyValue(TextElement.FontStyleProperty, newStyle);
+        }
+        
+        MainWritingTextBox.Focus();
+    }
+
+    private void ToggleSelectionUnderline()
+    {
+        if (_currentChapter == null) return;
+
+        var selection = MainWritingTextBox.Selection;
+        if (!selection.IsEmpty)
+        {
+            var currentDecoration = selection.GetPropertyValue(Inline.TextDecorationsProperty);
+            var newDecoration = (currentDecoration != DependencyProperty.UnsetValue && 
+                               currentDecoration == TextDecorations.Underline) 
+                               ? null : TextDecorations.Underline;
+            selection.ApplyPropertyValue(Inline.TextDecorationsProperty, newDecoration);
+        }
+        
+        MainWritingTextBox.Focus();
+    }
+
+    #endregion
+
+    #region Insert Methods
+
+    private void InsertDivider_Click(object sender, RoutedEventArgs e)
+    {
+        InsertTextAtCursor("\n\n* * *\n\n");
+    }
+
+    private void InsertHorizontalLine_Click(object sender, RoutedEventArgs e)
+    {
+        InsertTextAtCursor("\n\n" + new string('-', 50) + "\n\n");
+    }
+
+    private void InsertTextAtCursor(string textToInsert)
+    {
+        if (_currentChapter == null) return;
+
+        MainWritingTextBox.CaretPosition.InsertTextInRun(textToInsert);
+        MainWritingTextBox.Focus();
+    }
+
+    #endregion
+
+    #region Auto Format
+
+    private void AutoFormat_Click(object sender, RoutedEventArgs e)
+    {
+        TextRange textRange = new TextRange(
+            MainWritingTextBox.Document.ContentStart,
+            MainWritingTextBox.Document.ContentEnd);
+        
+        if (_currentChapter == null || string.IsNullOrWhiteSpace(textRange.Text))
+        {
+            MessageBox.Show("No content to format.", "Auto Format", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var result = MessageBox.Show(
+            "This will auto-format your chapter:\n\n" +
+            "• Fix paragraph indentation\n" +
+            "• Standardize dialogue formatting\n" +
+            "• Remove extra blank lines\n" +
+            "• Add proper spacing\n\n" +
+            "This action cannot be undone. Continue?",
+            "Auto Format",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result == MessageBoxResult.Yes)
+        {
+            string originalText = textRange.Text;
+            string formattedText = AutoFormatText(originalText);
+            
+            // Clear and rebuild document with formatted text
+            MainWritingTextBox.Document.Blocks.Clear();
+            
+            var paragraphs = formattedText.Split(new[] { "\n\n" }, StringSplitOptions.None);
+            foreach (var para in paragraphs)
+            {
+                if (!string.IsNullOrWhiteSpace(para))
+                {
+                    MainWritingTextBox.Document.Blocks.Add(new Paragraph(new Run(para)));
+                }
+            }
+            
+            UpdateStatus("Document auto-formatted successfully");
+            MessageBox.Show("Chapter formatted successfully!", "Auto Format", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private string AutoFormatText(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return text;
+
+        // Split into paragraphs
+        var paragraphs = text.Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.None);
+        var formattedParagraphs = new List<string>();
+
+        foreach (var paragraph in paragraphs)
+        {
+            if (string.IsNullOrWhiteSpace(paragraph))
+                continue;
+
+            var lines = paragraph.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+            var trimmedLines = new List<string>();
+
+            foreach (var line in lines)
+            {
+                string trimmedLine = line.Trim();
+                
+                if (string.IsNullOrWhiteSpace(trimmedLine))
+                    continue;
+
+                // Check if it's a scene divider
+                if (trimmedLine.StartsWith("***") || 
+                    trimmedLine.StartsWith("* * *") || 
+                    trimmedLine.All(c => c == '-' || c == '*' || char.IsWhiteSpace(c)))
+                {
+                    trimmedLines.Add(trimmedLine);
+                    continue;
+                }
+
+                // Check if it's dialogue (starts with quote)
+                if (trimmedLine.StartsWith("\"") || trimmedLine.StartsWith("“") || trimmedLine.StartsWith("'"))
+                {
+                    // Dialogue: indent with tab
+                    trimmedLines.Add("\t" + trimmedLine);
+                }
+                else
+                {
+                    // Regular paragraph: indent with tab
+                    trimmedLines.Add("\t" + trimmedLine);
+                }
+            }
+
+            if (trimmedLines.Count > 0)
+            {
+                formattedParagraphs.Add(string.Join("\n", trimmedLines));
+            }
+        }
+
+        // Join paragraphs with double line breaks
+        return string.Join("\n\n", formattedParagraphs);
+    }
+
+    #endregion
+
+    #region Font Customization
+
+    private void FontFamily_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (MainWritingTextBox == null || FontFamilyComboBox.SelectedItem == null)
+            return;
+
+        var selectedFont = ((ComboBoxItem)FontFamilyComboBox.SelectedItem).Content.ToString();
+        if (selectedFont != null)
+        {
+            MainWritingTextBox.FontFamily = new FontFamily(selectedFont);
+        }
+    }
+
+    private void FontSize_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (MainWritingTextBox == null || FontSizeComboBox.SelectedItem == null)
+            return;
+
+        var selectedSize = ((ComboBoxItem)FontSizeComboBox.SelectedItem).Content.ToString();
+        if (selectedSize != null && int.TryParse(selectedSize, out int fontSize))
+        {
+            MainWritingTextBox.FontSize = fontSize;
+        }
     }
 
     #endregion
