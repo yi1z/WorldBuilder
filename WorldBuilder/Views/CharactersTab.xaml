@@ -3,9 +3,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:WorldBuilder.Models"
              xmlns:views="clr-namespace:WorldBuilder.Views"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:controls="clr-namespace:WorldBuilder.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="1000">
+             d:DesignHeight="600" d:DesignWidth="1200"
+             Background="{StaticResource Color.Gray.50}">
+    
+    <UserControl.Resources>
+        <!-- Fade In Animation -->
+        <Storyboard x:Key="FadeInAnimation">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                           From="0" To="1" 
+                           Duration="0:0:0.3"/>
+        </Storyboard>
+    </UserControl.Resources>
+    
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -18,69 +32,616 @@
         
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="300" MinWidth="200" MaxWidth="500"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-        <!-- Character List -->
+            <!-- Flat Sidebar -->
         <Grid Grid.Column="0">
+                <Border
+                    Background="{StaticResource Color.White}"
+                    BorderBrush="{StaticResource Color.Gray.200}"
+                    BorderThickness="0,0,1,0"
+                    Margin="0"
+                    Padding="0">
+                    <Grid>
             <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <TextBlock Grid.Row="0" Text="Characters:" 
-                       FontSize="16" FontWeight="Bold" Margin="10"/>
-
-            <ListBox x:Name="CharacterListBox" Grid.Row="1" 
-                     Margin="10,0,10,10"
-                     SelectionChanged="CharacterListBox_SelectionChanged"
-                     DisplayMemberPath="Name"/>
-
-            <StackPanel Grid.Row="2" Orientation="Horizontal" 
-                        HorizontalAlignment="Center" Margin="10">
-                <Button Content="Add" Width="80" Height="30" 
-                        Margin="5" Click="AddCharacter_Click"/>
-                <Button Content="Delete" Width="80" Height="30" 
-                        Margin="5" Click="DeleteCharacter_Click"/>
+                        <!-- Flat Header -->
+                        <Border Grid.Row="0" 
+                            Background="{StaticResource Color.Gray.100}"
+                            Padding="20,18"
+                            Margin="0">
+                            <Grid>
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="AccountGroup" 
+                                                                Width="24" Height="24"
+                                                                Foreground="{StaticResource Color.Gray.700}"
+                                                                VerticalAlignment="Center"
+                                                                Margin="0,0,10,0"/>
+                                        <TextBlock Text="Characters" 
+                                                FontSize="18" 
+                                                FontWeight="SemiBold"
+                                                Foreground="{StaticResource Color.Gray.700}"
+                                                VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="CharacterCountText"
+                                            Text="0 characters"
+                                            FontSize="12"
+                                            Foreground="{StaticResource Color.Gray.700}"
+                                            Margin="0,6,0,0"/>
             </StackPanel>
         </Grid>
+                        </Border>
 
-        <!-- Character Details -->
-        <Grid Grid.Column="1" Margin="10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
+                        <!-- Flat Search Box -->
+                        <Border Grid.Row="1" 
+                            Margin="16,16,16,12"
+                            Background="{StaticResource Color.Gray.100}"
+                            BorderBrush="{StaticResource Color.Gray.200}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <materialDesign:PackIcon Grid.Column="0"
+                                                    Kind="Magnify"
+                                                    Width="18" Height="18"
+                                                    Foreground="{StaticResource Color.Gray.600}"
+                                                    VerticalAlignment="Center"
+                                                    Margin="10,0,0,0"/>
+                                
+                                <TextBox x:Name="SearchTextBox"
+                                        Grid.Column="1"
+                                        materialDesign:HintAssist.Hint="Search characters..."
+                                        materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                        BorderThickness="0"
+                                        Background="Transparent"
+                                        Padding="10,8"
+                                        FontSize="13"
+                                        VerticalAlignment="Center"
+                                        TextChanged="SearchTextBox_TextChanged"/>
+                                
+                                <Button Grid.Column="2"
+                                    x:Name="ClearSearchButton"
+                                    Style="{StaticResource MaterialDesignFlatButton}"
+                                    Width="32" Height="32"
+                                    Padding="0"
+                                    Margin="0,0,4,0"
+                                    Click="ClearSearch_Click"
+                                    Visibility="Collapsed">
+                                    <materialDesign:PackIcon Kind="Close" 
+                                                            Width="16" Height="16"
+                                                            Foreground="{StaticResource Color.Gray.600}"/>
+                                </Button>
+                            </Grid>
+                        </Border>
 
-            <TextBlock Grid.Row="0" Text="Character Details:" 
-                       FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <!-- Character List with ScrollViewer -->
+                        <ScrollViewer Grid.Row="2" 
+                                    VerticalScrollBarVisibility="Auto"
+                                    Margin="0"
+                                    Focusable="False">
+                            <ScrollViewer.Resources>
+                                <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+                            </ScrollViewer.Resources>
+                            <ListBox x:Name="CharacterListBox"
+                                    Margin="12,0"
+                                    SelectionChanged="CharacterListBox_SelectionChanged"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Focusable="True"
+                                    ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border Background="Transparent"
+                                                        Padding="8,10"
+                                                        Margin="0,1"
+                                                        CornerRadius="4"
+                                                        x:Name="CharacterContainer">
+                                                        <Border.ContextMenu>
+                                                            <ContextMenu>
+                                                                <MenuItem Header="Rename" Click="RenameCharacter_Click">
+                                                                    <MenuItem.Icon>
+                                                                        <materialDesign:PackIcon Kind="Pencil"/>
+                                                                    </MenuItem.Icon>
+                                                                </MenuItem>
+                                                                <MenuItem Header="Duplicate" Click="DuplicateCharacter_Click">
+                                                                    <MenuItem.Icon>
+                                                                        <materialDesign:PackIcon Kind="ContentCopy"/>
+                                                                    </MenuItem.Icon>
+                                                                </MenuItem>
+                                                                <Separator/>
+                                                                <MenuItem Header="Delete Character" Click="DeleteCharacter_Click">
+                                                                    <MenuItem.Icon>
+                                                                        <materialDesign:PackIcon Kind="TrashCanOutline"/>
+                                                                    </MenuItem.Icon>
+                                                                </MenuItem>
+                                                            </ContextMenu>
+                                                        </Border.ContextMenu>
+                                                        
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <materialDesign:PackIcon Kind="Account" 
+                                                                                    Width="20" Height="20"
+                                                                                    Foreground="{StaticResource Color.Gray.600}"
+                                                                                    VerticalAlignment="Center"
+                                                                                    Margin="0,0,10,0"/>
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Name}" 
+                                                                        FontSize="14"
+                                                                        FontWeight="Medium"
+                                                                        Foreground="{StaticResource Color.Gray.900}"
+                                                                        VerticalAlignment="Center"/>
+                                                                <TextBlock Text="{Binding Role}" 
+                                                                        FontSize="12"
+                                                                        Foreground="{StaticResource Color.Gray.500}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,2,0,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Style.Triggers>
+                                                                                <Trigger Property="Text" Value="">
+                                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                </Trigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="CharacterContainer" Property="Background" Value="{StaticResource Color.Gray.100}"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="CharacterContainer" Property="Background" Value="{StaticResource Color.Gray.200}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                            </ListBox>
+                        </ScrollViewer>
 
-            <TextBlock Grid.Row="1" Text="Name:" Margin="0,5"/>
-            <TextBox x:Name="CharacterNameTextBox" Grid.Row="2" 
-                     Margin="0,5" Height="30" FontSize="14"
-                     TextChanged="CharacterName_TextChanged"/>
+                        <!-- Add Character Button -->
+                        <Border Grid.Row="3" 
+                            Background="{StaticResource Color.White}"
+                            BorderBrush="{StaticResource Color.Gray.200}"
+                            BorderThickness="0,1,0,0"
+                            Padding="16,12">
+                            <Button Content="ADD CHARACTER"
+                                Click="AddCharacter_Click"
+                                Height="36"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Background="{StaticResource Color.Gray.800}"
+                                Foreground="{StaticResource Color.White}"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                HorizontalAlignment="Stretch">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}"
+                                                        CornerRadius="4"
+                                                        Padding="0">
+                                                        <StackPanel Orientation="Horizontal" 
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center">
+                                                            <materialDesign:PackIcon Kind="Plus" 
+                                                                                    Width="18" Height="18"
+                                                                                    Foreground="{TemplateBinding Foreground}"
+                                                                                    VerticalAlignment="Center"
+                                                                                    Margin="0,0,8,0"/>
+                                                            <ContentPresenter VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource Color.Gray.700}"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
 
-            <Grid Grid.Row="3" Margin="0,10,0,0">
+            <!-- GridSplitter for Resizable Sidebar -->
+            <GridSplitter Grid.Column="1"
+                         Width="5"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Stretch"
+                         Background="Transparent"
+                         ShowsPreview="False"
+                         Cursor="SizeWE"/>
+
+            <!-- Flat Main Character Details Area -->
+            <Grid Grid.Column="2">
+                <Border Background="{StaticResource Color.White}"
+                    BorderBrush="{StaticResource Color.Gray.200}"
+                    BorderThickness="0,0,0,1"
+                    Margin="0">
+                    <Grid x:Name="CharacterDetailsGrid">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" Text="Description:" Margin="0,5"/>
-                <TextBox x:Name="CharacterDescriptionTextBox" Grid.Row="1" 
-                         Margin="0,5" 
-                         AcceptsReturn="True" 
-                         TextWrapping="Wrap"
-                         VerticalScrollBarVisibility="Auto"
+                        <!-- Character Header -->
+                        <Border x:Name="CharacterHeaderPanel"
+                            Grid.Row="0" 
+                            Background="{StaticResource Color.White}"
+                            Padding="32,20"
+                            BorderBrush="{StaticResource Color.Gray.200}"
+                            BorderThickness="0,0,0,1"
+                            Visibility="Collapsed">
+                            <TextBox x:Name="CharacterNameTextBox"
+                                    materialDesign:HintAssist.Hint="Character Name"
+                                    materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                    FontSize="26"
+                                    FontWeight="Bold"
+                                    TextChanged="CharacterName_TextChanged"
+                                    VerticalAlignment="Center"
+                                    Foreground="{StaticResource Color.Gray.900}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    BorderBrush="Transparent"
+                                    CaretBrush="{StaticResource Color.Gray.800}"/>
+                        </Border>
+
+                        <!-- Character Details ScrollViewer -->
+                        <ScrollViewer Grid.Row="1"
+                                    x:Name="CharacterDetailsScrollViewer"
+                                    VerticalScrollBarVisibility="Auto"
+                                    Visibility="Collapsed"
+                                    Padding="32,24">
+                            <ScrollViewer.Resources>
+                                <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+                            </ScrollViewer.Resources>
+                            
+                            <!-- Character Fields Container -->
+                            <Grid x:Name="CharacterFieldsContainer">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MinWidth="400" MaxWidth="600"/>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*" MinWidth="400" MaxWidth="600"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <!-- Left Column -->
+                                <StackPanel x:Name="LeftColumn" Grid.Column="0">
+                                    <!-- Basic Information -->
+                                    <Border Background="{StaticResource Color.Gray.50}"
+                                            BorderBrush="{StaticResource Color.Gray.200}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="20"
+                                            Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                                <materialDesign:PackIcon Kind="InformationOutline" 
+                                                                        Width="20" Height="20"
+                                                                        Foreground="{StaticResource Color.Gray.700}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,0,10,0"/>
+                                                <TextBlock Text="Basic Information" 
+                                                          FontSize="16" 
+                                                          FontWeight="SemiBold"
+                                                          Foreground="{StaticResource Color.Gray.800}"
+                                                          VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="20"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                
+                                                <!-- Role -->
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="Role" 
+                                                              FontSize="12" 
+                                                              FontWeight="SemiBold"
+                                                              Foreground="{StaticResource Color.Gray.600}"
+                                                              Margin="0,0,0,6"/>
+                                                    <TextBox x:Name="RoleTextBox"
+                                                            materialDesign:HintAssist.Hint="Protagonist, Antagonist..."
+                                                            materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                                            Text="{Binding Role, UpdateSourceTrigger=PropertyChanged}"
+                                                            FontSize="14"
+                                                            Padding="12,10"
+                                                            MaxHeight="40"
+                                                            VerticalScrollBarVisibility="Auto"
+                                                            TextWrapping="Wrap"
+                                                            AcceptsReturn="True"
+                                                            Background="{StaticResource Color.White}"
+                                                            BorderBrush="{StaticResource Color.Gray.300}"
+                                                            BorderThickness="1"
+                                                            VerticalAlignment="Top"/>
+                                                </StackPanel>
+                                                
+                                                <!-- Age -->
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="Age" 
+                                                              FontSize="12" 
+                                                              FontWeight="SemiBold"
+                                                              Foreground="{StaticResource Color.Gray.600}"
+                                                              Margin="0,0,0,6"/>
+                                                    <TextBox x:Name="AgeTextBox"
+                                                            materialDesign:HintAssist.Hint="25, Early 30s..."
+                                                            materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                                            Text="{Binding Age, UpdateSourceTrigger=PropertyChanged}"
+                                                            FontSize="14"
+                                                            Padding="12,10"
+                                                            MaxHeight="40"
+                                                            VerticalScrollBarVisibility="Auto"
+                                                            TextWrapping="Wrap"
+                                                            AcceptsReturn="True"
+                                                            Background="{StaticResource Color.White}"
+                                                            BorderBrush="{StaticResource Color.Gray.300}"
+                                                            BorderThickness="1"
+                                                            VerticalAlignment="Top"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                    
+                                    <!-- Physical Appearance -->
+                                    <Border Background="{StaticResource Color.Gray.50}"
+                                            BorderBrush="{StaticResource Color.Gray.200}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="20"
+                                            Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                                <materialDesign:PackIcon Kind="AccountDetails" 
+                                                                        Width="20" Height="20"
+                                                                        Foreground="{StaticResource Color.Gray.700}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,0,10,0"/>
+                                                <TextBlock Text="Physical Appearance" 
+                                                          FontSize="16" 
+                                                          FontWeight="SemiBold"
+                                                          Foreground="{StaticResource Color.Gray.800}"
+                                                          VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            
+                                            <TextBox x:Name="AppearanceTextBox"
+                                                    materialDesign:HintAssist.Hint="Describe physical appearance, clothing, distinguishing features..."
+                                                    materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                                    Text="{Binding Appearance, UpdateSourceTrigger=PropertyChanged}"
+                                                    FontSize="14"
+                                                    Padding="12,10"
+                                                    MinHeight="120"
+                                                    MaxHeight="250"
+                                                    VerticalScrollBarVisibility="Auto"
+                                                    TextWrapping="Wrap"
+                                                    AcceptsReturn="True"
+                                                    Background="{StaticResource Color.White}"
+                                                    BorderBrush="{StaticResource Color.Gray.300}"
+                                                    BorderThickness="1"/>
+                                        </StackPanel>
+                                    </Border>
+                                    
+                                    <!-- Personality & Traits -->
+                                    <Border Background="{StaticResource Color.Gray.50}"
+                                            BorderBrush="{StaticResource Color.Gray.200}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="20"
+                                            Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                                <materialDesign:PackIcon Kind="EmoticonOutline" 
+                                                                        Width="20" Height="20"
+                                                                        Foreground="{StaticResource Color.Gray.700}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,0,10,0"/>
+                                                <TextBlock Text="Personality &amp; Traits" 
+                                                          FontSize="16" 
+                                                          FontWeight="SemiBold"
+                                                          Foreground="{StaticResource Color.Gray.800}"
+                                                          VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            
+                                            <TextBox x:Name="PersonalityTextBox"
+                                                    materialDesign:HintAssist.Hint="Traits, behaviors, quirks, strengths, weaknesses..."
+                                                    materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                                    Text="{Binding Personality, UpdateSourceTrigger=PropertyChanged}"
+                                                    FontSize="14"
+                                                    Padding="12,10"
+                                                    MinHeight="120"
+                                                    MaxHeight="250"
+                                                    VerticalScrollBarVisibility="Auto"
+                                                    TextWrapping="Wrap"
+                                                    AcceptsReturn="True"
+                                                    Background="{StaticResource Color.White}"
+                                                    BorderBrush="{StaticResource Color.Gray.300}"
+                                                    BorderThickness="1"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                                
+                                <!-- Right Column -->
+                                <StackPanel x:Name="RightColumn" Grid.Column="2">
+                                    <!-- Background & History -->
+                                    <Border Background="{StaticResource Color.Gray.50}"
+                                            BorderBrush="{StaticResource Color.Gray.200}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="20"
+                                            Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                                <materialDesign:PackIcon Kind="BookOpenPageVariant" 
+                                                                        Width="20" Height="20"
+                                                                        Foreground="{StaticResource Color.Gray.700}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,0,10,0"/>
+                                                <TextBlock Text="Background &amp; History" 
+                                                          FontSize="16" 
+                                                          FontWeight="SemiBold"
+                                                          Foreground="{StaticResource Color.Gray.800}"
+                                                          VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            
+                                            <TextBox x:Name="BackstoryTextBox"
+                                                    materialDesign:HintAssist.Hint="History, upbringing, important events..."
+                                                    materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                                    Text="{Binding Backstory, UpdateSourceTrigger=PropertyChanged}"
+                                                    FontSize="14"
+                                                    Padding="12,10"
+                                                    MinHeight="120"
+                                                    MaxHeight="250"
+                                                    VerticalScrollBarVisibility="Auto"
+                                                    TextWrapping="Wrap"
+                                                    AcceptsReturn="True"
+                                                    Background="{StaticResource Color.White}"
+                                                    BorderBrush="{StaticResource Color.Gray.300}"
+                                                    BorderThickness="1"/>
+                                        </StackPanel>
+                                    </Border>
+                                    
+                                    <!-- Goals & Motivation -->
+                                    <Border Background="{StaticResource Color.Gray.50}"
+                                            BorderBrush="{StaticResource Color.Gray.200}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="20"
+                                            Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                                <materialDesign:PackIcon Kind="TargetVariant" 
+                                                                        Width="20" Height="20"
+                                                                        Foreground="{StaticResource Color.Gray.700}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,0,10,0"/>
+                                                <TextBlock Text="Goals &amp; Motivation" 
+                                                          FontSize="16" 
+                                                          FontWeight="SemiBold"
+                                                          Foreground="{StaticResource Color.Gray.800}"
+                                                          VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            
+                                            <TextBox x:Name="GoalsTextBox"
+                                                    materialDesign:HintAssist.Hint="What does this character want? What drives them?"
+                                                    materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                                    Text="{Binding Goals, UpdateSourceTrigger=PropertyChanged}"
+                                                    FontSize="14"
+                                                    Padding="12,10"
+                                                    MinHeight="120"
+                                                    MaxHeight="250"
+                                                    VerticalScrollBarVisibility="Auto"
+                                                    TextWrapping="Wrap"
+                                                    AcceptsReturn="True"
+                                                    Background="{StaticResource Color.White}"
+                                                    BorderBrush="{StaticResource Color.Gray.300}"
+                                                    BorderThickness="1"/>
+                                        </StackPanel>
+                                    </Border>
+                                    
+                                    <!-- Additional Notes -->
+                                    <Border Background="{StaticResource Color.Gray.50}"
+                                            BorderBrush="{StaticResource Color.Gray.200}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="20"
+                                            Margin="0,0,0,16">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                                <materialDesign:PackIcon Kind="NoteTextOutline" 
+                                                                        Width="20" Height="20"
+                                                                        Foreground="{StaticResource Color.Gray.700}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,0,10,0"/>
+                                                <TextBlock Text="Additional Notes" 
+                                                          FontSize="16" 
+                                                          FontWeight="SemiBold"
+                                                          Foreground="{StaticResource Color.Gray.800}"
+                                                          VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            
+                                            <TextBox x:Name="NotesTextBox"
+                                                    materialDesign:HintAssist.Hint="Additional notes, relationships, arc ideas..."
+                                                    materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                                    Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
+                                                    FontSize="14"
+                                                    Padding="12,10"
+                                                    MinHeight="120"
+                                                    MaxHeight="250"
+                                                    VerticalScrollBarVisibility="Auto"
+                                                    TextWrapping="Wrap"
+                                                    AcceptsReturn="True"
+                                                    Background="{StaticResource Color.White}"
+                                                    BorderBrush="{StaticResource Color.Gray.300}"
+                                                    BorderThickness="1"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+
+                        <!-- Flat Empty State -->
+                        <Grid x:Name="EmptyStatePanel"
+                            Grid.Row="0"
+                            Grid.RowSpan="2"
+                            Background="{StaticResource Color.White}"
+                            Visibility="Visible">
+                            <StackPanel VerticalAlignment="Center"
+                                    HorizontalAlignment="Center">
+                                <materialDesign:PackIcon Kind="AccountOutline"
+                                                    Width="100" Height="100"
+                                                    HorizontalAlignment="Center"
+                                                    Foreground="{StaticResource Color.Gray.400}"
+                                                    Opacity="0.2"/>
+                                <TextBlock x:Name="EmptyStateTitle"
+                                        Text="No character selected"
+                                        FontSize="24"
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource Color.Gray.900}"
+                                        HorizontalAlignment="Center"
+                                        Margin="0,24,0,8"/>
+                                <TextBlock x:Name="EmptyStateMessage"
+                                        Text="Select a character from the sidebar or create a new one"
                          FontSize="14"
-                         TextChanged="CharacterDescription_TextChanged"/>
+                                        Foreground="{StaticResource Color.Gray.600}"
+                                        HorizontalAlignment="Center"
+                                        TextWrapping="Wrap"
+                                        TextAlignment="Center"
+                                        MaxWidth="400"/>
+                            </StackPanel>
+                        </Grid>
             </Grid>
+                </Border>
         </Grid>
         </Grid>
     </Grid>
 </UserControl>
-

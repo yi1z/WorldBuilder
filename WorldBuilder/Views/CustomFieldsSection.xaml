@@ -1,0 +1,137 @@
+<UserControl x:Class="WorldBuilder.Views.CustomFieldsSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+    </UserControl.Resources>
+    
+    <StackPanel>
+        <Grid Margin="0,0,0,20">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <materialDesign:PackIcon Kind="FormTextbox" 
+                                        Width="20" Height="20"
+                                        Foreground="{StaticResource Color.Gray.700}"
+                                        VerticalAlignment="Center"
+                                        Margin="0,0,10,0"/>
+                <TextBlock Text="Custom Fields" 
+                        FontSize="16" 
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource Color.Gray.800}"
+                        VerticalAlignment="Center"/>
+            </StackPanel>
+            <Button Content="ADD FIELD"
+                Click="AddField_Click"
+                HorizontalAlignment="Right"
+                Height="36"
+                Padding="16,0"
+                FontSize="13"
+                FontWeight="SemiBold"
+                Background="{StaticResource Color.Gray.800}"
+                Foreground="{StaticResource Color.White}"
+                BorderThickness="0"
+                Cursor="Hand">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                        CornerRadius="4">
+                                        <StackPanel Orientation="Horizontal" 
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+                                            <materialDesign:PackIcon Kind="Plus" 
+                                                                    Width="16" Height="16"
+                                                                    Foreground="{TemplateBinding Foreground}"
+                                                                    VerticalAlignment="Center"
+                                                                    Margin="0,0,8,0"/>
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource Color.Gray.700}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </Grid>
+
+        <ItemsControl x:Name="FieldsItemsControl">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="{StaticResource Color.Gray.50}"
+                           BorderBrush="{StaticResource Color.Gray.300}"
+                           BorderThickness="1"
+                           CornerRadius="6"
+                           Padding="16"
+                           Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}"
+                                        materialDesign:HintAssist.Hint="Field Label"
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource Color.Gray.700}"
+                                        BorderThickness="0,0,0,2"
+                                        BorderBrush="{StaticResource Color.Gray.400}"
+                                        Background="Transparent"
+                                        Margin="0,0,40,0"/>
+                                
+                                <Button HorizontalAlignment="Right"
+                                    Width="32" Height="32"
+                                    Padding="0"
+                                    ToolTip="Delete Field"
+                                    Style="{StaticResource MaterialDesignFlatButton}"
+                                    Click="DeleteField_Click"
+                                    Tag="{Binding}">
+                                    <materialDesign:PackIcon Kind="Close" 
+                                                            Width="18" Height="18"
+                                                            Foreground="{StaticResource Color.Gray.600}"/>
+                                </Button>
+                            </Grid>
+                            
+                            <TextBox Grid.Row="1"
+                                    Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                    materialDesign:HintAssist.Hint="Field Value"
+                                    AcceptsReturn="True"
+                                    TextWrapping="Wrap"
+                                    MinHeight="80"
+                                    MaxHeight="180"
+                                    FontSize="14"
+                                    VerticalScrollBarVisibility="Auto">
+                                <TextBox.Resources>
+                                    <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+                                </TextBox.Resources>
+                            </TextBox>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        
+        <TextBlock x:Name="NoFieldsText"
+                Text="No custom fields yet. Click 'Add Field' to create one."
+                FontSize="13"
+                FontStyle="Italic"
+                Foreground="{StaticResource Color.Gray.500}"
+                TextAlignment="Center"
+                Margin="0,12,0,0"
+                Visibility="Visible"/>
+    </StackPanel>
+</UserControl>
+
