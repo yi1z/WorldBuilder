@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _autoSaveTimer;
     private bool _hasUnsavedChanges = false;
     private DateTime _lastSaveTime = DateTime.MinValue;
+    private bool _isNavigating = false;
 
     public MainWindow(Book book)
     {
@@ -39,6 +40,11 @@ public partial class MainWindow : Window
         CharactersTab.DataChanged += Tab_DataChanged;
         PlotOutlineTab.DataChanged += Tab_DataChanged;
         SettingsTab.DataChanged += Tab_DataChanged;
+
+        // Subscribe to navigation events from MainWritingTab
+        MainWritingTab.NavigateToTab += MainWritingTab_NavigateToTab;
+        MainWritingTab.NavigateToDashboard += MainWritingTab_NavigateToDashboard;
+        MainWritingTab.ShowBookInfo += MainWritingTab_ShowBookInfo;
 
         _ = LoadDataAsync(); // Load saved data on startup
     }
@@ -75,7 +81,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            StatusTextBlock.Text = "Saving...";
+            MainWritingTab.UpdateStatus("Saving...");
 
             var projectData = new ProjectData
             {
@@ -95,24 +101,21 @@ public partial class MainWindow : Window
 
                 _hasUnsavedChanges = false;
                 _lastSaveTime = DateTime.Now;
-                StatusTextBlock.Text = "Saved successfully";
-                LastSavedTextBlock.Text = $"Last saved: {_lastSaveTime:HH:mm:ss}";
+                MainWritingTab.UpdateStatus("Saved successfully");
+                MainWritingTab.UpdateLastSaved(_lastSaveTime);
                 
                 // Clear status message after 3 seconds
                 await Task.Delay(3000);
-                if (StatusTextBlock.Text == "Saved successfully")
-                {
-                    StatusTextBlock.Text = "Ready";
-                }
+                MainWritingTab.UpdateStatus("Ready");
             }
             else
             {
-                StatusTextBlock.Text = "Save failed";
+                MainWritingTab.UpdateStatus("Save failed");
             }
         }
         catch (Exception ex)
         {
-            StatusTextBlock.Text = $"Error saving: {ex.Message}";
+            MainWritingTab.UpdateStatus($"Error saving: {ex.Message}");
         }
     }
 
@@ -131,26 +134,90 @@ public partial class MainWindow : Window
                 SettingsTab.LoadSettings(projectData.Settings);
 
                 _lastSaveTime = projectData.LastSaved;
-                LastSavedTextBlock.Text = $"Last saved: {_lastSaveTime:HH:mm:ss}";
-                StatusTextBlock.Text = "Book loaded";
+                MainWritingTab.UpdateLastSaved(_lastSaveTime);
+                MainWritingTab.UpdateStatus("Book loaded");
                 
                 await Task.Delay(2000);
-                StatusTextBlock.Text = "Ready";
+                MainWritingTab.UpdateStatus("Ready");
             }
             else
             {
-                StatusTextBlock.Text = "Ready - New Book";
+                MainWritingTab.UpdateStatus("Ready - New Book");
             }
         }
         catch (Exception ex)
         {
-            StatusTextBlock.Text = $"Error loading: {ex.Message}";
+            MainWritingTab.UpdateStatus($"Error loading: {ex.Message}");
         }
     }
 
     private void MarkAsChanged()
     {
         _hasUnsavedChanges = true;
+    }
+
+    #endregion
+
+    #region Navigation Handlers
+
+    private void MainWritingTab_NavigateToTab(object? sender, EventArgs e)
+    {
+        if (e is Views.TabNavigationEventArgs args)
+        {
+            // Navigate to the specified tab
+            var grid = Content as System.Windows.Controls.Grid;
+            if (grid != null && grid.Children.Count > 1)
+            {
+                var tabControl = grid.Children[1] as System.Windows.Controls.TabControl;
+                if (tabControl != null && args.TabIndex >= 0 && args.TabIndex < tabControl.Items.Count)
+                {
+                    tabControl.SelectedIndex = args.TabIndex;
+                }
+            }
+        }
+    }
+
+    private async void MainWritingTab_NavigateToDashboard(object? sender, EventArgs e)
+    {
+        await BackToDashboard();
+    }
+
+    private void MainWritingTab_ShowBookInfo(object? sender, EventArgs e)
+    {
+        BookInfo_Click(this, new RoutedEventArgs());
+    }
+
+    private async Task BackToDashboard()
+    {
+        // Prevent multiple navigation attempts
+        if (_isNavigating)
+        {
+            return;
+        }
+
+        _isNavigating = true;
+
+        try
+        {
+            // Save any unsaved changes
+            if (_hasUnsavedChanges)
+            {
+                await SaveDataAsync();
+            }
+
+            // Open dashboard
+            var dashboard = new DashboardWindow();
+            dashboard.Show();
+            
+            // Close this window
+            this.Close();
+        }
+        catch
+        {
+            // Reset flag if navigation fails
+            _isNavigating = false;
+            throw;
+        }
     }
 
     #endregion
@@ -177,24 +244,13 @@ public partial class MainWindow : Window
 
             // Update window title
             Title = $"WorldBuilder - {_currentBook.Title}";
-            StatusTextBlock.Text = "Book info updated";
+            MainWritingTab.UpdateStatus("Book info updated");
         }
     }
 
     private async void BackToDashboard_Click(object sender, RoutedEventArgs e)
     {
-        // Save any unsaved changes
-        if (_hasUnsavedChanges)
-        {
-            await SaveDataAsync();
-        }
-
-        // Open dashboard
-        var dashboard = new DashboardWindow();
-        dashboard.Show();
-        
-        // Close this window
-        this.Close();
+        await BackToDashboard();
     }
 
     #endregion

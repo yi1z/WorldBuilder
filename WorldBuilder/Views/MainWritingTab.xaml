@@ -7,252 +7,550 @@
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="1200"
-             TextElement.Foreground="{DynamicResource MaterialDesignBody}"
-             Background="{DynamicResource MaterialDesignPaper}">
+             Background="#FAFBFC">
     
     <UserControl.Resources>
         <!-- Fade In Animation -->
         <Storyboard x:Key="FadeInAnimation">
             <DoubleAnimation Storyboard.TargetProperty="Opacity"
                            From="0" To="1" 
-                           Duration="0:0:0.4"
-                           EasingFunction="{StaticResource MaterialDesignAnimationEasingFunction}"/>
+                           Duration="0:0:0.3"/>
         </Storyboard>
-        
-        <!-- Gradient Brush for Headers -->
-        <LinearGradientBrush x:Key="HeaderGradient" StartPoint="0,0" EndPoint="1,0">
-            <GradientStop Color="#673AB7" Offset="0"/>
-            <GradientStop Color="#9575CD" Offset="1"/>
-        </LinearGradientBrush>
     </UserControl.Resources>
     
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="320"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Modern Navigation Bar -->
+        <Border Grid.Row="0" 
+                Background="White"
+                BorderBrush="#E1E4E8"
+                BorderThickness="0,0,0,1"
+                Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <!-- Back to Dashboard Button -->
+                <Button Grid.Column="0"
+                        x:Name="BackToDashboardButton"
+                        Style="{StaticResource MaterialDesignFlatButton}"
+                        Height="36"
+                        Padding="12,0"
+                        Margin="0,0,16,0"
+                        Click="BackToDashboard_Click"
+                        ToolTip="Back to Dashboard">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ArrowLeft" 
+                                                Width="18" Height="18"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,8,0"/>
+                        <TextBlock Text="Dashboard" 
+                                  FontSize="14"
+                                  VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                
+                <!-- Tab Navigation -->
+                <StackPanel Grid.Column="1" 
+                           Orientation="Horizontal"
+                           HorizontalAlignment="Center">
+                    <Button x:Name="NavMainWriting"
+                            Content="📝 Main Writing"
+                            Height="36"
+                            Padding="16,0"
+                            Margin="4,0"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Background="#6A5ACD"
+                            Foreground="White"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="NavTab_Click"
+                            Tag="0">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="4"
+                                                   Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Opacity" Value="0.9"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    
+                    <Button x:Name="NavCharacters"
+                            Content="👥 Characters"
+                            Height="36"
+                            Padding="16,0"
+                            Margin="4,0"
+                            FontSize="14"
+                            Background="Transparent"
+                            Foreground="#586069"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="NavTab_Click"
+                            Tag="1">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="4"
+                                                   Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#F6F8FA"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    
+                    <Button x:Name="NavPlotOutline"
+                            Content="📋 Plot Outline"
+                            Height="36"
+                            Padding="16,0"
+                            Margin="4,0"
+                            FontSize="14"
+                            Background="Transparent"
+                            Foreground="#586069"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="NavTab_Click"
+                            Tag="2">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="4"
+                                                   Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#F6F8FA"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    
+                    <Button x:Name="NavSettings"
+                            Content="🌍 Settings"
+                            Height="36"
+                            Padding="16,0"
+                            Margin="4,0"
+                            FontSize="14"
+                            Background="Transparent"
+                            Foreground="#586069"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="NavTab_Click"
+                            Tag="3">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="4"
+                                                   Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#F6F8FA"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+                
+                <!-- Book Info -->
+                <Button Grid.Column="2"
+                        x:Name="BookInfoButton"
+                        Style="{StaticResource MaterialDesignFlatButton}"
+                        Height="36"
+                        Padding="12,0"
+                        Click="BookInfo_Click"
+                        ToolTip="Book Information">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="BookInformationVariant" 
+                                                Width="18" Height="18"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,8,0"/>
+                        <TextBlock Text="Book Info" 
+                                  FontSize="14"
+                                  VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+        
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-        <!-- Enhanced Sidebar Card -->
-        <materialDesign:Card Grid.Column="0" 
-                            Margin="10"
-                            UniformCornerRadius="12"
-                            materialDesign:ElevationAssist.Elevation="Dp6">
+            <!-- Flat Sidebar -->
+        <Border Grid.Column="0" 
+               Background="White"
+               BorderBrush="#E1E4E8"
+               BorderThickness="0,0,1,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- Gradient Header -->
+                <!-- Flat Header -->
                 <Border Grid.Row="0" 
-                       Background="{StaticResource HeaderGradient}"
-                       CornerRadius="12,12,0,0"
-                       Padding="20,16">
+                       Background="#6A5ACD"
+                       Padding="20,18">
                     <Grid>
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="BookOpenPageVariant" 
-                                                    Width="28" Height="28"
-                                                    Foreground="White"
-                                                    VerticalAlignment="Center"
-                                                    Margin="0,0,12,0"/>
-                            <StackPanel>
-                                <TextBlock Text="Book Structure" 
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="BookOpenPageVariant" 
+                                                        Width="24" Height="24"
+                                                        Foreground="White"
+                                                        VerticalAlignment="Center"
+                                                        Margin="0,0,10,0"/>
+                                <TextBlock Text="Structure" 
                                           FontSize="18" 
                                           FontWeight="SemiBold"
-                                          Foreground="White"/>
-                                <TextBlock x:Name="StructureCountText"
-                                          Text="0 volumes • 0 chapters"
-                                          FontSize="11"
-                                          Foreground="#E1BEE7"
-                                          Margin="0,2,0,0"/>
+                                          Foreground="White"
+                                          VerticalAlignment="Center"/>
                             </StackPanel>
+                            <TextBlock x:Name="StructureCountText"
+                                      Text="0 volumes • 0 chapters"
+                                      FontSize="12"
+                                      Foreground="#E0E0FF"
+                                      Margin="0,6,0,0"/>
                         </StackPanel>
                     </Grid>
                 </Border>
 
-                <!-- Search Box -->
-                <materialDesign:Card Grid.Row="1" 
-                                   Margin="16,12,16,8"
-                                   UniformCornerRadius="20">
-                    <TextBox x:Name="SearchTextBox"
-                            materialDesign:HintAssist.Hint="Search chapters..."
-                            materialDesign:TextFieldAssist.HasClearButton="True"
-                            materialDesign:TextFieldAssist.PrefixText=" 🔍"
-                            BorderThickness="0"
-                            Padding="12,8"
-                            FontSize="13"
-                            TextChanged="SearchTextBox_TextChanged"/>
-                </materialDesign:Card>
+                <!-- Flat Search Box -->
+                <Border Grid.Row="1" 
+                       Margin="16,16,16,12"
+                       Background="#F6F8FA"
+                       BorderBrush="#E1E4E8"
+                       BorderThickness="1"
+                       CornerRadius="4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <materialDesign:PackIcon Grid.Column="0"
+                                               Kind="Magnify"
+                                               Width="18" Height="18"
+                                               Foreground="#586069"
+                                               VerticalAlignment="Center"
+                                               Margin="10,0,0,0"/>
+                        
+                        <TextBox x:Name="SearchTextBox"
+                                Grid.Column="1"
+                                materialDesign:HintAssist.Hint="Search chapters..."
+                                materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                Padding="10,8"
+                                FontSize="13"
+                                VerticalAlignment="Center"
+                                TextChanged="SearchTextBox_TextChanged"/>
+                        
+                        <Button Grid.Column="2"
+                               x:Name="ClearSearchButton"
+                               Style="{StaticResource MaterialDesignFlatButton}"
+                               Width="32" Height="32"
+                               Padding="0"
+                               Margin="0,0,4,0"
+                               Click="ClearSearch_Click"
+                               Visibility="Collapsed">
+                            <materialDesign:PackIcon Kind="Close" 
+                                                    Width="16" Height="16"
+                                                    Foreground="#586069"/>
+                        </Button>
+                    </Grid>
+                </Border>
 
-                <!-- TreeView for Volumes and Chapters -->
+                <!-- TreeView with ScrollViewer -->
                 <ScrollViewer Grid.Row="2" 
                             VerticalScrollBarVisibility="Auto"
-                            Margin="8,0">
+                            Margin="0"
+                            Focusable="False">
                     <TreeView x:Name="StructureTreeView"
-                             Margin="8"
+                             Margin="12,0"
                              SelectedItemChanged="StructureTreeView_SelectedItemChanged"
                              Background="Transparent"
-                             BorderThickness="0">
+                             BorderThickness="0"
+                             Focusable="True"
+                             PreviewMouseWheel="StructureTreeView_PreviewMouseWheel"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem">
+                                <Setter Property="IsExpanded" Value="False"/>
+                                <Setter Property="Focusable" Value="True"/>
+                                <EventSetter Event="PreviewMouseLeftButtonDown" Handler="TreeViewItem_PreviewMouseLeftButtonDown"/>
+                                <!-- Custom template to remove default expander and use full width -->
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="TreeViewItem">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition/>
+                                                </Grid.RowDefinitions>
+                                                
+                                                <!-- Header - Full Width -->
+                                                <Border Name="Bd"
+                                                       Grid.Row="0"
+                                                       Background="{TemplateBinding Background}"
+                                                       BorderBrush="{TemplateBinding BorderBrush}"
+                                                       BorderThickness="{TemplateBinding BorderThickness}"
+                                                       Padding="0">
+                                                    <ContentPresenter Name="PART_Header"
+                                                                    ContentSource="Header"
+                                                                    HorizontalAlignment="Stretch"/>
+                                                </Border>
+                                                
+                                                <!-- Children -->
+                                                <ItemsPresenter Name="ItemsHost"
+                                                              Grid.Row="1"
+                                                              Margin="20,0,0,0"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsExpanded" Value="False">
+                                                    <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="#F0F0FF"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                        
                         <TreeView.Resources>
-                            <!-- Volume Template -->
+                            <!-- Volume Template with Custom Expand Indicator -->
                             <HierarchicalDataTemplate DataType="{x:Type local:Volume}" 
                                                      ItemsSource="{Binding Chapters}">
                                 <Border Background="Transparent"
-                                       CornerRadius="6"
-                                       Padding="8,6"
-                                       Margin="0,2">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#F3E5F5"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="BookMultiple" 
-                                                                Width="22" Height="22"
-                                                                Foreground="{DynamicResource PrimaryHueMidBrush}"
-                                                                VerticalAlignment="Center"
-                                                                Margin="0,0,10,0"/>
-                                        <TextBlock Text="{Binding Title}" 
-                                                  FontSize="14" 
-                                                  FontWeight="SemiBold"
-                                                  VerticalAlignment="Center"/>
-                                    </StackPanel>
+                                       Padding="0"
+                                       Margin="0,2"
+                                       CornerRadius="4"
+                                       x:Name="VolumeContainer">
+                                    <Border.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Add Chapter" Click="AddChapterToVolume_Click">
+                                                <MenuItem.Icon>
+                                                    <materialDesign:PackIcon Kind="Plus"/>
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator/>
+                                            <MenuItem Header="Rename" Click="RenameVolume_Click">
+                                                <MenuItem.Icon>
+                                                    <materialDesign:PackIcon Kind="Pencil"/>
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Delete Volume" Click="DeleteVolume_Click">
+                                                <MenuItem.Icon>
+                                                    <materialDesign:PackIcon Kind="TrashCanOutline"/>
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </ContextMenu>
+                                    </Border.ContextMenu>
+                                    
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <!-- Custom Expand Indicator -->
+                                        <materialDesign:PackIcon Grid.Column="0"
+                                                               x:Name="ExpandIcon"
+                                                               Kind="ChevronRight"
+                                                               Width="18" Height="18"
+                                                               Foreground="#6A5ACD"
+                                                               VerticalAlignment="Center"
+                                                               Margin="8,0,4,0"
+                                                               RenderTransformOrigin="0.5,0.5">
+                                            <materialDesign:PackIcon.RenderTransform>
+                                                <RotateTransform Angle="0"/>
+                                            </materialDesign:PackIcon.RenderTransform>
+                                        </materialDesign:PackIcon>
+                                        
+                                        <!-- Volume Content -->
+                                        <StackPanel Grid.Column="1" 
+                                                   Orientation="Horizontal"
+                                                   Margin="4,8">
+                                            <materialDesign:PackIcon Kind="BookMultiple" 
+                                                                    Width="20" Height="20"
+                                                                    Foreground="#6A5ACD"
+                                                                    VerticalAlignment="Center"
+                                                                    Margin="0,0,10,0"/>
+                                            <TextBlock Text="{Binding Title}" 
+                                                      FontSize="14" 
+                                                      FontWeight="SemiBold"
+                                                      Foreground="#24292E"
+                                                      VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        
+                                        <!-- Quick Add Chapter Button -->
+                                        <Button Grid.Column="2"
+                                               x:Name="QuickAddButton"
+                                               Style="{StaticResource MaterialDesignFlatButton}"
+                                               Width="28" Height="28"
+                                               Padding="0"
+                                               Margin="0,0,4,0"
+                                               ToolTip="Add Chapter"
+                                               Visibility="Collapsed"
+                                               Click="QuickAddChapter_Click"
+                                               Tag="{Binding}">
+                                            <materialDesign:PackIcon Kind="Plus" 
+                                                                    Width="16" Height="16"
+                                                                    Foreground="#6A5ACD"/>
+                                        </Button>
+                                    </Grid>
                                 </Border>
+                                
+                                <HierarchicalDataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=TreeViewItem}, Path=IsExpanded}" Value="True">
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="ExpandIcon"
+                                                                   Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                   To="90"
+                                                                   Duration="0:0:0.2"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+                                        <DataTrigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="ExpandIcon"
+                                                                   Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                   To="0"
+                                                                   Duration="0:0:0.2"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.ExitActions>
+                                    </DataTrigger>
+                                    
+                                    <Trigger SourceName="VolumeContainer" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="VolumeContainer" Property="Background" Value="#F6F8FA"/>
+                                        <Setter TargetName="QuickAddButton" Property="Visibility" Value="Visible"/>
+                                    </Trigger>
+                                </HierarchicalDataTemplate.Triggers>
                             </HierarchicalDataTemplate>
                             
                             <!-- Chapter Template -->
                             <DataTemplate DataType="{x:Type local:Chapter}">
                                 <Border Background="Transparent"
-                                       CornerRadius="6"
-                                       Padding="8,6"
-                                       Margin="0,1">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#F3E5F5"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
+                                       Padding="8,7"
+                                       Margin="0,1"
+                                       CornerRadius="4"
+                                       x:Name="ChapterContainer">
+                                    <Border.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Rename" Click="RenameChapter_Click">
+                                                <MenuItem.Icon>
+                                                    <materialDesign:PackIcon Kind="Pencil"/>
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="Duplicate" Click="DuplicateChapter_Click">
+                                                <MenuItem.Icon>
+                                                    <materialDesign:PackIcon Kind="ContentCopy"/>
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator/>
+                                            <MenuItem Header="Delete Chapter" Click="DeleteChapter_Click">
+                                                <MenuItem.Icon>
+                                                    <materialDesign:PackIcon Kind="TrashCanOutline"/>
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </ContextMenu>
+                                    </Border.ContextMenu>
+                                    
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="FileDocumentOutline" 
-                                                                Width="20" Height="20"
-                                                                Foreground="{DynamicResource MaterialDesignBodyLight}"
+                                                                Width="18" Height="18"
+                                                                Foreground="#586069"
                                                                 VerticalAlignment="Center"
                                                                 Margin="0,0,10,0"/>
                                         <TextBlock Text="{Binding Title}" 
                                                   FontSize="13"
+                                                  Foreground="#586069"
                                                   VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
+                                
+                                <DataTemplate.Triggers>
+                                    <Trigger SourceName="ChapterContainer" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="ChapterContainer" Property="Background" Value="#F6F8FA"/>
+                                    </Trigger>
+                                </DataTemplate.Triggers>
                             </DataTemplate>
                         </TreeView.Resources>
                     </TreeView>
                 </ScrollViewer>
-
-                <!-- Action Buttons Panel -->
-                <Border Grid.Row="3" 
-                       Background="#FAFAFA"
-                       BorderBrush="#E0E0E0"
-                       BorderThickness="0,1,0,0"
-                       Padding="16,12"
-                       CornerRadius="0,0,12,12">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <!-- Volume Buttons -->
-                        <Grid Grid.Row="0" Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            
-                            <Button Grid.Column="0"
-                                   Click="AddVolume_Click"
-                                   Style="{StaticResource MaterialDesignRaisedButton}"
-                                   Height="38"
-                                   Margin="0,0,6,0"
-                                   FontSize="12"
-                                   FontWeight="Medium">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Kind="Plus" 
-                                                            Width="18" Height="18"
-                                                            Margin="0,0,6,0"/>
-                                    <TextBlock Text="New Volume"/>
-                                </StackPanel>
-                            </Button>
-                            
-                            <Button Grid.Column="1"
-                                   Click="DeleteVolume_Click"
-                                   Style="{StaticResource MaterialDesignIconButton}"
-                                   ToolTip="Delete Selected Volume"
-                                   Width="38" Height="38"
-                                   Foreground="#D32F2F">
-                                <materialDesign:PackIcon Kind="TrashCanOutline" 
-                                                        Width="20" Height="20"/>
-                            </Button>
-                        </Grid>
-
-                        <!-- Chapter Buttons -->
-                        <Grid Grid.Row="1">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            
-                            <Button Grid.Column="0"
-                                   Click="AddChapter_Click"
-                                   Style="{StaticResource MaterialDesignOutlinedButton}"
-                                   Height="38"
-                                   Margin="0,0,6,0"
-                                   FontSize="12"
-                                   FontWeight="Medium">
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Kind="Plus" 
-                                                            Width="18" Height="18"
-                                                            Margin="0,0,6,0"/>
-                                    <TextBlock Text="New Chapter"/>
-                                </StackPanel>
-                            </Button>
-                            
-                            <Button Grid.Column="1"
-                                   Click="DeleteChapter_Click"
-                                   Style="{StaticResource MaterialDesignIconButton}"
-                                   ToolTip="Delete Selected Chapter"
-                                   Width="38" Height="38"
-                                   Foreground="#D32F2F">
-                                <materialDesign:PackIcon Kind="TrashCanOutline" 
-                                                        Width="20" Height="20"/>
-                            </Button>
-                        </Grid>
-                    </Grid>
-                </Border>
             </Grid>
-        </materialDesign:Card>
+        </Border>
 
-        <!-- Main Writing Area -->
+        <!-- Flat Main Writing Area -->
         <Grid Grid.Column="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <!-- Enhanced Editor Card -->
-            <materialDesign:Card Grid.Row="0"
-                                Grid.RowSpan="2"
-                                Margin="0,10,10,10"
-                                UniformCornerRadius="12"
-                                materialDesign:ElevationAssist.Elevation="Dp6">
+            <Border Background="White"
+                   BorderBrush="#E1E4E8"
+                   BorderThickness="0,0,0,1"
+                   Margin="0">
                 <Grid x:Name="EditorGrid">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -261,11 +559,14 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Chapter Header Section -->
-                    <Border Grid.Row="0" 
-                           Background="{StaticResource HeaderGradient}"
-                           CornerRadius="12,12,0,0"
-                           Padding="24,20">
+                    <!-- Flat Chapter Header -->
+                    <Border x:Name="ChapterHeaderPanel"
+                           Grid.Row="0" 
+                           Background="#6A5ACD"
+                           Padding="32,20,32,18"
+                           BorderBrush="#5A4ABD"
+                           BorderThickness="0,0,0,2"
+                           Visibility="Collapsed">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -274,135 +575,195 @@
 
                             <TextBox x:Name="ChapterTitleTextBox"
                                     Grid.Column="0"
-                                    materialDesign:HintAssist.Hint="Chapter Title"
-                                    Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                                    FontSize="24"
-                                    FontWeight="SemiBold"
+                                    materialDesign:HintAssist.Hint="Untitled Chapter"
+                                    materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                    FontSize="26"
+                                    FontWeight="Bold"
                                     TextChanged="ChapterTitle_TextChanged"
                                     VerticalAlignment="Center"
-                                    Margin="0,0,16,0"
+                                    Margin="0,0,20,0"
                                     Foreground="White"
-                                    materialDesign:TextFieldAssist.UnderlineBrush="White"
-                                    BorderBrush="White"/>
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    BorderBrush="Transparent"
+                                    CaretBrush="White"/>
 
                             <!-- Focus Mode Toggle -->
                             <ToggleButton Grid.Column="1"
                                         x:Name="FocusModeToggle"
-                                        Style="{StaticResource MaterialDesignActionToggleButton}"
-                                        ToolTip="Toggle Focus Mode"
                                         Width="40" Height="40"
+                                        Background="Transparent"
+                                        BorderBrush="White"
+                                        BorderThickness="2"
+                                        Foreground="White"
+                                        ToolTip="Focus Mode"
                                         Checked="FocusMode_Toggled"
                                         Unchecked="FocusMode_Toggled">
-                                <materialDesign:PackIcon Kind="EyeOff" Width="22" Height="22"/>
-                                <materialDesign:ToggleButtonAssist.OnContent>
-                                    <materialDesign:PackIcon Kind="Eye" Width="22" Height="22"/>
-                                </materialDesign:ToggleButtonAssist.OnContent>
+                                <ToggleButton.Style>
+                                    <Style TargetType="ToggleButton">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ToggleButton">
+                                                    <Border Background="{TemplateBinding Background}"
+                                                           BorderBrush="{TemplateBinding BorderBrush}"
+                                                           BorderThickness="{TemplateBinding BorderThickness}"
+                                                           CornerRadius="4">
+                                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                                        VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter Property="Background" Value="White"/>
+                                                <Setter Property="Foreground" Value="#6A5ACD"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Opacity" Value="0.9"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ToggleButton.Style>
+                                <materialDesign:PackIcon Kind="EyeOff" Width="20" Height="20"/>
                             </ToggleButton>
                         </Grid>
                     </Border>
 
-                    <!-- Stats Bar -->
+                    <!-- Flat Stats Bar -->
                     <Border Grid.Row="1"
-                           Background="#F8F8F8"
-                           BorderBrush="#E0E0E0"
-                           BorderThickness="0,1,0,1"
-                           Padding="24,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
+                           Background="White"
+                           BorderBrush="#E1E4E8"
+                           BorderThickness="0,0,0,1"
+                           Padding="32,14">
+                        <StackPanel Orientation="Horizontal">
                             <!-- Word Count -->
-                            <materialDesign:Chip Grid.Column="0"
-                                               x:Name="WordCountChip"
-                                               Content="0 words"
-                                               IconBackground="{DynamicResource PrimaryHueLightBrush}"
-                                               Margin="0,0,12,0">
-                                <materialDesign:Chip.Icon>
-                                    <materialDesign:PackIcon Kind="Counter"/>
-                                </materialDesign:Chip.Icon>
-                            </materialDesign:Chip>
+                            <Border Background="#F6F8FA"
+                                   BorderBrush="#E1E4E8"
+                                   BorderThickness="1"
+                                   CornerRadius="3"
+                                   Padding="10,6"
+                                   Margin="0,0,12,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Counter"
+                                                           Width="16" Height="16"
+                                                           Foreground="#6A5ACD"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="WordCountChip"
+                                              Text="0 words"
+                                              FontSize="13"
+                                              Foreground="#586069"
+                                              VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
 
                             <!-- Character Count -->
-                            <materialDesign:Chip Grid.Column="1"
-                                               x:Name="CharCountChip"
-                                               Content="0 chars"
-                                               IconBackground="{DynamicResource SecondaryHueLightBrush}"
-                                               Margin="0,0,12,0">
-                                <materialDesign:Chip.Icon>
-                                    <materialDesign:PackIcon Kind="FormatLetterCase"/>
-                                </materialDesign:Chip.Icon>
-                            </materialDesign:Chip>
+                            <Border Background="#F6F8FA"
+                                   BorderBrush="#E1E4E8"
+                                   BorderThickness="1"
+                                   CornerRadius="3"
+                                   Padding="10,6"
+                                   Margin="0,0,12,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="FormatLetterCase"
+                                                           Width="16" Height="16"
+                                                           Foreground="#FFA726"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="CharCountChip"
+                                              Text="0 chars"
+                                              FontSize="13"
+                                              Foreground="#586069"
+                                              VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
 
                             <!-- Reading Time -->
-                            <materialDesign:Chip Grid.Column="2"
-                                               x:Name="ReadingTimeChip"
-                                               Content="0 min read"
-                                               IconBackground="#81C784"
-                                               Margin="0,0,12,0">
-                                <materialDesign:Chip.Icon>
-                                    <materialDesign:PackIcon Kind="ClockOutline"/>
-                                </materialDesign:Chip.Icon>
-                            </materialDesign:Chip>
-                        </Grid>
+                            <Border Background="#F6F8FA"
+                                   BorderBrush="#E1E4E8"
+                                   BorderThickness="1"
+                                   CornerRadius="3"
+                                   Padding="10,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="ClockOutline"
+                                                           Width="16" Height="16"
+                                                           Foreground="#66BB6A"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,6,0"/>
+                                    <TextBlock x:Name="ReadingTimeChip"
+                                              Text="0 min read"
+                                              FontSize="13"
+                                              Foreground="#586069"
+                                              VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
                     </Border>
 
-                    <!-- Toolbar -->
+                    <!-- Flat Toolbar -->
                     <Border Grid.Row="2"
                            x:Name="ToolbarPanel"
                            Background="White"
-                           Padding="24,10">
+                           BorderBrush="#E1E4E8"
+                           BorderThickness="0,0,0,1"
+                           Padding="32,10">
                         <StackPanel Orientation="Horizontal">
-                            <Button Style="{StaticResource MaterialDesignIconButton}"
+                            <Button Style="{StaticResource MaterialDesignFlatButton}"
                                    ToolTip="Bold (Ctrl+B)"
-                                   Width="36" Height="36"
+                                   Width="32" Height="32"
+                                   Padding="0"
                                    Margin="0,0,4,0">
-                                <materialDesign:PackIcon Kind="FormatBold"/>
+                                <materialDesign:PackIcon Kind="FormatBold" Width="18" Height="18"/>
                             </Button>
-                            <Button Style="{StaticResource MaterialDesignIconButton}"
+                            <Button Style="{StaticResource MaterialDesignFlatButton}"
                                    ToolTip="Italic (Ctrl+I)"
-                                   Width="36" Height="36"
+                                   Width="32" Height="32"
+                                   Padding="0"
                                    Margin="0,0,4,0">
-                                <materialDesign:PackIcon Kind="FormatItalic"/>
+                                <materialDesign:PackIcon Kind="FormatItalic" Width="18" Height="18"/>
                             </Button>
-                            <Button Style="{StaticResource MaterialDesignIconButton}"
+                            <Button Style="{StaticResource MaterialDesignFlatButton}"
                                    ToolTip="Underline (Ctrl+U)"
-                                   Width="36" Height="36"
+                                   Width="32" Height="32"
+                                   Padding="0"
                                    Margin="0,0,16,0">
-                                <materialDesign:PackIcon Kind="FormatUnderline"/>
+                                <materialDesign:PackIcon Kind="FormatUnderline" Width="18" Height="18"/>
                             </Button>
 
-                            <Separator Style="{StaticResource MaterialDesignSeparator}"
-                                     Margin="0,4"/>
+                            <Rectangle Width="1" Height="20" Fill="#E1E4E8" Margin="0,6"/>
 
-                            <Button Style="{StaticResource MaterialDesignIconButton}"
+                            <Button Style="{StaticResource MaterialDesignFlatButton}"
                                    ToolTip="Insert Quote"
-                                   Width="36" Height="36"
+                                   Width="32" Height="32"
+                                   Padding="0"
                                    Margin="16,0,4,0">
-                                <materialDesign:PackIcon Kind="FormatQuoteClose"/>
+                                <materialDesign:PackIcon Kind="FormatQuoteClose" Width="18" Height="18"/>
                             </Button>
-                            <Button Style="{StaticResource MaterialDesignIconButton}"
+                            <Button Style="{StaticResource MaterialDesignFlatButton}"
                                    ToolTip="Insert Link"
-                                   Width="36" Height="36"
-                                   Margin="0,0,4,0">
-                                <materialDesign:PackIcon Kind="LinkVariant"/>
+                                   Width="32" Height="32"
+                                   Padding="0">
+                                <materialDesign:PackIcon Kind="LinkVariant" Width="18" Height="18"/>
                             </Button>
                         </StackPanel>
                     </Border>
 
-                    <!-- Writing Area with Smooth Transitions -->
+                    <!-- Flat Writing Area -->
                     <Grid Grid.Row="3" 
                          x:Name="WritingAreaContainer"
-                         Margin="24,16,24,24"
+                         Background="White"
                          RenderTransformOrigin="0,0">
                         <Grid.RenderTransform>
                             <TranslateTransform X="0" Y="0"/>
                         </Grid.RenderTransform>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
                         
-                        <TextBox x:Name="MainWritingTextBox"
+                        <TextBox Grid.Row="0"
+                                x:Name="MainWritingTextBox"
                                 materialDesign:HintAssist.Hint="Start writing your story..."
                                 materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
                                 AcceptsReturn="True" 
@@ -413,58 +774,119 @@
                                 SpellCheck.IsEnabled="True"
                                 TextChanged="ChapterContent_TextChanged"
                                 VerticalContentAlignment="Top"
-                                Padding="16"
+                                Padding="32,24"
                                 BorderThickness="0"
-                                Background="Transparent"/>
+                                Background="Transparent"
+                                Foreground="#24292E"/>
+                        
+                        <!-- Bottom Status Bar Embedded in Writing Area -->
+                        <Border Grid.Row="1"
+                               Background="#F6F8FA"
+                               BorderBrush="#E1E4E8"
+                               BorderThickness="0,1,0,0"
+                               Padding="32,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                    <TextBlock x:Name="StatusTextBlock"
+                                              Text="Ready"
+                                              FontSize="12"
+                                              Foreground="#586069"
+                                              VerticalAlignment="Center"/>
+                                </StackPanel>
+                                
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <TextBlock x:Name="AutoSaveStatusTextBlock"
+                                              Text="Autosave: On"
+                                              FontSize="12"
+                                              Foreground="#586069"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,16,0"/>
+                                    <TextBlock x:Name="LastSavedTextBlock"
+                                              Text=""
+                                              FontSize="12"
+                                              Foreground="#999"
+                                              VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
                     </Grid>
 
-                    <!-- Beautiful Empty State -->
+                    <!-- Flat Empty State -->
                     <Grid x:Name="EmptyStatePanel"
-                         Grid.Row="1"
-                         Grid.RowSpan="3"
+                         Grid.Row="0"
+                         Grid.RowSpan="4"
                          Background="White"
                          Visibility="Visible">
                         <StackPanel VerticalAlignment="Center"
-                                   HorizontalAlignment="Center"
-                                   Opacity="0.7">
+                                   HorizontalAlignment="Center">
                             <materialDesign:PackIcon Kind="Feather"
-                                                   Width="120" Height="120"
+                                                   Width="100" Height="100"
                                                    HorizontalAlignment="Center"
-                                                   Foreground="{DynamicResource PrimaryHueLightBrush}"
-                                                   Opacity="0.3"/>
-                            <TextBlock Text="Ready to write your story?"
+                                                   Foreground="#6A5ACD"
+                                                   Opacity="0.2"/>
+                            <TextBlock x:Name="EmptyStateTitle"
+                                      Text="Ready to write your story?"
                                       FontSize="24"
                                       FontWeight="SemiBold"
-                                      Foreground="{DynamicResource MaterialDesignBody}"
+                                      Foreground="#24292E"
                                       HorizontalAlignment="Center"
                                       Margin="0,24,0,8"/>
-                            <TextBlock Text="Select a chapter or create a new one to begin"
-                                      FontSize="15"
-                                      Foreground="{DynamicResource MaterialDesignBodyLight}"
+                            <TextBlock x:Name="EmptyStateMessage"
+                                      Text="Right-click in the sidebar to create volumes and chapters"
+                                      FontSize="14"
+                                      Foreground="#586069"
                                       HorizontalAlignment="Center"
-                                      Opacity="0.8"/>
+                                      TextWrapping="Wrap"
+                                      TextAlignment="Center"
+                                      MaxWidth="400"/>
                             
-                            <StackPanel Orientation="Horizontal"
+                            <StackPanel x:Name="EmptyStateActions"
+                                      Orientation="Horizontal"
                                       HorizontalAlignment="Center"
                                       Margin="0,32,0,0">
                                 <Button Content="CREATE VOLUME"
                                        Click="AddVolume_Click"
-                                       Style="{StaticResource MaterialDesignRaisedButton}"
-                                       Height="42"
+                                       Height="40"
                                        Margin="0,0,12,0"
-                                       FontWeight="SemiBold">
-                                </Button>
-                                <Button Content="CREATE CHAPTER"
-                                       Click="AddChapter_Click"
-                                       Style="{StaticResource MaterialDesignOutlinedButton}"
-                                       Height="42"
-                                       FontWeight="SemiBold">
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Background="#6A5ACD"
+                                       Foreground="White"
+                                       BorderThickness="0"
+                                       Cursor="Hand">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}"
+                                                               CornerRadius="4"
+                                                               Padding="20,0">
+                                                            <ContentPresenter HorizontalAlignment="Center" 
+                                                                            VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#7B68EE"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
                                 </Button>
                             </StackPanel>
                         </StackPanel>
                     </Grid>
                 </Grid>
-            </materialDesign:Card>
+            </Border>
+        </Grid>
         </Grid>
     </Grid>
 </UserControl>

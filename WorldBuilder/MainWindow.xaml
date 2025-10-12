@@ -16,11 +16,10 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Menu Bar -->
-        <Menu Grid.Row="0" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+        <!-- Menu Bar - Hidden, functionality moved to MainWritingTab navigation -->
+        <Menu Grid.Row="0" Background="White" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" Visibility="Collapsed">
             <MenuItem Header="📚 Book">
                 <MenuItem Header="Book Info..." Click="BookInfo_Click"/>
                 <Separator/>
@@ -28,39 +27,26 @@
             </MenuItem>
         </Menu>
 
-        <TabControl Grid.Row="1" Margin="10">
+        <TabControl Grid.Row="1" Margin="0" BorderThickness="0">
             <!-- Main Writing Tab -->
-            <TabItem Header="📝 Main Writing">
+            <TabItem Header="📝 Main Writing" Visibility="Collapsed">
                 <views:MainWritingTab x:Name="MainWritingTab"/>
             </TabItem>
 
             <!-- Characters Tab -->
-            <TabItem Header="👥 Characters">
+            <TabItem Header="👥 Characters" Visibility="Collapsed">
                 <views:CharactersTab x:Name="CharactersTab"/>
             </TabItem>
 
             <!-- Plot Outline Tab -->
-            <TabItem Header="📋 Plot Outline">
+            <TabItem Header="📋 Plot Outline" Visibility="Collapsed">
                 <views:PlotOutlineTab x:Name="PlotOutlineTab"/>
             </TabItem>
 
             <!-- Settings Tab -->
-            <TabItem Header="🌍 Settings">
+            <TabItem Header="🌍 Settings" Visibility="Collapsed">
                 <views:SettingsTab x:Name="SettingsTab"/>
             </TabItem>
         </TabControl>
-
-        <!-- Status Bar -->
-        <StatusBar Grid.Row="2" Background="#F0F0F0" Height="25">
-            <StatusBarItem>
-                <TextBlock x:Name="StatusTextBlock" Text="Ready" FontSize="12"/>
-            </StatusBarItem>
-            <StatusBarItem HorizontalAlignment="Right">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock x:Name="AutoSaveStatusTextBlock" Text="Autosave: On" FontSize="12" Margin="0,0,10,0"/>
-                    <TextBlock x:Name="LastSavedTextBlock" Text="" FontSize="12" Foreground="#666"/>
-                </StackPanel>
-            </StatusBarItem>
-        </StatusBar>
     </Grid>
 </Window>

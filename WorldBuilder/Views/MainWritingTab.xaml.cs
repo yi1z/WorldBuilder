@@ -17,6 +17,9 @@ public partial class MainWritingTab : UserControl
     private bool _isFocusMode = false;
 
     public event EventHandler? DataChanged;
+    public event EventHandler? NavigateToTab;
+    public event EventHandler? NavigateToDashboard;
+    public event EventHandler? ShowBookInfo;
 
     public MainWritingTab()
     {
@@ -58,9 +61,19 @@ public partial class MainWritingTab : UserControl
 
     private void DeleteVolume_Click(object sender, RoutedEventArgs e)
     {
-        var selectedItem = StructureTreeView.SelectedItem;
+        Volume? volume = null;
         
-        if (selectedItem is Volume volume)
+        // Try to get volume from context menu or selected item
+        if (sender is MenuItem menuItem && menuItem.DataContext is Volume vol)
+        {
+            volume = vol;
+        }
+        else
+        {
+            volume = StructureTreeView.SelectedItem as Volume;
+        }
+        
+        if (volume != null)
         {
             var result = MessageBox.Show(
                 $"Are you sure you want to delete '{volume.Title}' and all its chapters?",
@@ -122,9 +135,19 @@ public partial class MainWritingTab : UserControl
 
     private void DeleteChapter_Click(object sender, RoutedEventArgs e)
     {
-        var selectedItem = StructureTreeView.SelectedItem;
+        Chapter? chapter = null;
+        
+        // Try to get chapter from context menu or selected item
+        if (sender is MenuItem menuItem && menuItem.DataContext is Chapter chap)
+        {
+            chapter = chap;
+        }
+        else
+        {
+            chapter = StructureTreeView.SelectedItem as Chapter;
+        }
 
-        if (selectedItem is Chapter chapter)
+        if (chapter != null)
         {
             var result = MessageBox.Show(
                 $"Are you sure you want to delete '{chapter.Title}'?",
@@ -150,6 +173,179 @@ public partial class MainWritingTab : UserControl
         }
     }
 
+    // Forward mouse wheel events to parent ScrollViewer
+    private void StructureTreeView_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (sender is TreeView treeView)
+        {
+            // Find the parent ScrollViewer
+            var scrollViewer = FindParent<ScrollViewer>(treeView);
+            if (scrollViewer != null)
+            {
+                // Forward the scroll event to the ScrollViewer
+                if (e.Delta > 0)
+                {
+                    scrollViewer.LineUp();
+                }
+                else
+                {
+                    scrollViewer.LineDown();
+                }
+                
+                e.Handled = true;
+            }
+        }
+    }
+    
+    // Single-click expand handler
+    private void TreeViewItem_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (sender is TreeViewItem item && item.DataContext is Volume)
+        {
+            // Check if the click is on a button or a child TreeViewItem
+            var originalSource = e.OriginalSource as DependencyObject;
+            
+            // Don't handle if clicking on a button
+            if (originalSource != null)
+            {
+                var button = FindParent<Button>(originalSource);
+                if (button != null)
+                {
+                    return; // Let the button handle the click
+                }
+                
+                // Don't handle if clicking on a child TreeViewItem (chapter)
+                var clickedTreeViewItem = FindParent<TreeViewItem>(originalSource);
+                if (clickedTreeViewItem != null && clickedTreeViewItem != item)
+                {
+                    return; // This is a click on a child item
+                }
+            }
+            
+            // Toggle expansion on single click for volumes
+            item.IsExpanded = !item.IsExpanded;
+            item.IsSelected = true;
+            e.Handled = true;
+        }
+    }
+    
+    // Helper method to find parent of specific type
+    private T? FindParent<T>(DependencyObject child) where T : DependencyObject
+    {
+        DependencyObject parentObject = child;
+        
+        while (parentObject != null)
+        {
+            if (parentObject is T parent)
+            {
+                return parent;
+            }
+            
+            parentObject = System.Windows.Media.VisualTreeHelper.GetParent(parentObject);
+        }
+        
+        return null;
+    }
+
+    // Quick add chapter button (shown on hover)
+    private void QuickAddChapter_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.Tag is Volume volume)
+        {
+            var newChapter = new Chapter { Title = $"Chapter {volume.Chapters.Count + 1}" };
+            volume.Chapters.Add(newChapter);
+            
+            // Expand the volume and select the new chapter
+            ExpandTreeViewItem(volume);
+            SelectTreeViewItem(newChapter);
+            UpdateEmptyState();
+            UpdateStructureCount();
+            OnDataChanged();
+        }
+    }
+
+    // Context menu: Add chapter to specific volume
+    private void AddChapterToVolume_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem menuItem && menuItem.DataContext is Volume volume)
+        {
+            var newChapter = new Chapter { Title = $"Chapter {volume.Chapters.Count + 1}" };
+            volume.Chapters.Add(newChapter);
+            
+            // Expand the volume and select the new chapter
+            ExpandTreeViewItem(volume);
+            SelectTreeViewItem(newChapter);
+            UpdateEmptyState();
+            UpdateStructureCount();
+            OnDataChanged();
+        }
+    }
+
+    // Context menu: Rename volume
+    private void RenameVolume_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem menuItem && menuItem.DataContext is Volume volume)
+        {
+            var dialog = new TextInputDialog("Rename Volume", "Volume Title:", volume.Title)
+            {
+                Owner = Window.GetWindow(this)
+            };
+            
+            if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.InputText))
+            {
+                volume.Title = dialog.InputText;
+                OnDataChanged();
+            }
+        }
+    }
+
+    // Context menu: Rename chapter
+    private void RenameChapter_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem menuItem && menuItem.DataContext is Chapter chapter)
+        {
+            var dialog = new TextInputDialog("Rename Chapter", "Chapter Title:", chapter.Title)
+            {
+                Owner = Window.GetWindow(this)
+            };
+            
+            if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.InputText))
+            {
+                chapter.Title = dialog.InputText;
+                if (_currentChapter == chapter)
+                {
+                    _isUpdatingChapter = true;
+                    ChapterTitleTextBox.Text = chapter.Title;
+                    _isUpdatingChapter = false;
+                }
+                OnDataChanged();
+            }
+        }
+    }
+
+    // Context menu: Duplicate chapter
+    private void DuplicateChapter_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem menuItem && menuItem.DataContext is Chapter chapter)
+        {
+            var parentVolume = FindParentVolume(chapter);
+            if (parentVolume != null)
+            {
+                var duplicatedChapter = new Chapter
+                {
+                    Title = $"{chapter.Title} (Copy)",
+                    Content = chapter.Content
+                };
+                
+                var index = parentVolume.Chapters.IndexOf(chapter);
+                parentVolume.Chapters.Insert(index + 1, duplicatedChapter);
+                
+                SelectTreeViewItem(duplicatedChapter);
+                OnDataChanged();
+            }
+        }
+    }
+
     private void StructureTreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (e.NewValue is Chapter chapter)
@@ -167,8 +363,21 @@ public partial class MainWritingTab : UserControl
     {
         if (!_isUpdatingChapter && _currentChapter != null)
         {
-            _currentChapter.Title = ChapterTitleTextBox.Text;
-            OnDataChanged();
+            var newTitle = ChapterTitleTextBox.Text;
+            
+            // Validate title - don't allow empty titles
+            if (string.IsNullOrWhiteSpace(newTitle))
+            {
+                // Don't update if title is empty
+                return;
+            }
+            
+            // Update title if it's different
+            if (_currentChapter.Title != newTitle)
+            {
+                _currentChapter.Title = newTitle;
+                OnDataChanged();
+            }
         }
     }
 
@@ -187,8 +396,9 @@ public partial class MainWritingTab : UserControl
         _currentChapter = chapter;
         _isUpdatingChapter = true;
 
-        // Hide empty state
+        // Hide empty state and show chapter header
         EmptyStatePanel.Visibility = Visibility.Collapsed;
+        ChapterHeaderPanel.Visibility = Visibility.Visible;
         
         // Animate the content change
         var storyboard = new Storyboard();
@@ -259,10 +469,13 @@ public partial class MainWritingTab : UserControl
         ChapterTitleTextBox.IsEnabled = false;
         MainWritingTextBox.IsEnabled = false;
         
+        // Hide chapter header
+        ChapterHeaderPanel.Visibility = Visibility.Collapsed;
+        
         // Reset statistics
-        WordCountChip.Content = "0 words";
-        CharCountChip.Content = "0 chars";
-        ReadingTimeChip.Content = "0 min read";
+        WordCountChip.Text = "0 words";
+        CharCountChip.Text = "0 chars";
+        ReadingTimeChip.Text = "0 min read";
         
         // Show empty state
         EmptyStatePanel.Visibility = Visibility.Visible;
@@ -274,9 +487,9 @@ public partial class MainWritingTab : UserControl
     {
         if (string.IsNullOrWhiteSpace(MainWritingTextBox.Text))
         {
-            WordCountChip.Content = "0 words";
-            CharCountChip.Content = "0 chars";
-            ReadingTimeChip.Content = "0 min read";
+            WordCountChip.Text = "0 words";
+            CharCountChip.Text = "0 chars";
+            ReadingTimeChip.Text = "0 min read";
             return;
         }
 
@@ -286,15 +499,15 @@ public partial class MainWritingTab : UserControl
         var words = text.Split(new[] { ' ', '\r', '\n', '\t' }, 
             StringSplitOptions.RemoveEmptyEntries);
         var wordCount = words.Length;
-        WordCountChip.Content = $"{wordCount:N0} word{(wordCount != 1 ? "s" : "")}";
+        WordCountChip.Text = $"{wordCount:N0} word{(wordCount != 1 ? "s" : "")}";
         
         // Count characters (excluding whitespace)
         var charCount = text.Replace(" ", "").Replace("\r", "").Replace("\n", "").Replace("\t", "").Length;
-        CharCountChip.Content = $"{charCount:N0} char{(charCount != 1 ? "s" : "")}";
+        CharCountChip.Text = $"{charCount:N0} char{(charCount != 1 ? "s" : "")}";
         
         // Calculate reading time (average reading speed: 200 words per minute)
         var readingMinutes = Math.Ceiling(wordCount / 200.0);
-        ReadingTimeChip.Content = $"{readingMinutes} min read";
+        ReadingTimeChip.Text = $"{readingMinutes} min read";
     }
 
     private void UpdateStructureCount()
@@ -307,17 +520,41 @@ public partial class MainWritingTab : UserControl
 
     private void UpdateEmptyState()
     {
-        if (_volumes.Count == 0)
+        var hasVolumes = _volumes.Count > 0;
+        var hasChapters = _volumes.Any(v => v.Chapters.Count > 0);
+        
+        if (_currentChapter == null)
         {
             EmptyStatePanel.Visibility = Visibility.Visible;
-        }
-        else if (_currentChapter == null)
-        {
-            EmptyStatePanel.Visibility = Visibility.Visible;
+            ChapterHeaderPanel.Visibility = Visibility.Collapsed;
+            
+            // Update message based on book content
+            if (!hasVolumes)
+            {
+                // No volumes at all
+                EmptyStateTitle.Text = "Ready to write your story?";
+                EmptyStateMessage.Text = "Right-click in the sidebar to create volumes and chapters";
+                EmptyStateActions.Visibility = Visibility.Visible;
+            }
+            else if (!hasChapters)
+            {
+                // Has volumes but no chapters
+                EmptyStateTitle.Text = "Create your first chapter";
+                EmptyStateMessage.Text = "Right-click on a volume in the sidebar to add chapters";
+                EmptyStateActions.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                // Has content but no chapter selected
+                EmptyStateTitle.Text = "Select a chapter to start writing";
+                EmptyStateMessage.Text = "Choose a chapter from the sidebar to begin or continue writing";
+                EmptyStateActions.Visibility = Visibility.Collapsed;
+            }
         }
         else
         {
             EmptyStatePanel.Visibility = Visibility.Collapsed;
+            ChapterHeaderPanel.Visibility = Visibility.Visible;
         }
     }
 
@@ -328,6 +565,11 @@ public partial class MainWritingTab : UserControl
     private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         var searchText = SearchTextBox.Text?.ToLower() ?? "";
+        
+        // Show/hide clear button
+        ClearSearchButton.Visibility = string.IsNullOrWhiteSpace(searchText) 
+            ? Visibility.Collapsed 
+            : Visibility.Visible;
         
         if (string.IsNullOrWhiteSpace(searchText))
         {
@@ -385,6 +627,12 @@ public partial class MainWritingTab : UserControl
                 }
             }
         }
+    }
+
+    private void ClearSearch_Click(object sender, RoutedEventArgs e)
+    {
+        SearchTextBox.Clear();
+        SearchTextBox.Focus();
     }
 
     #endregion
@@ -482,8 +730,61 @@ public partial class MainWritingTab : UserControl
 
     #endregion
 
+    #region Navigation Handlers
+
+    private void BackToDashboard_Click(object sender, RoutedEventArgs e)
+    {
+        // Disable the button immediately to prevent multiple clicks
+        BackToDashboardButton.IsEnabled = false;
+        NavigateToDashboard?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void NavTab_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.Tag is string tabIndex)
+        {
+            NavigateToTab?.Invoke(this, new TabNavigationEventArgs(int.Parse(tabIndex)));
+        }
+    }
+
+    private void BookInfo_Click(object sender, RoutedEventArgs e)
+    {
+        ShowBookInfo?.Invoke(this, EventArgs.Empty);
+    }
+
+    #endregion
+
+    #region Status Bar Methods
+
+    public void UpdateStatus(string message)
+    {
+        StatusTextBlock.Text = message;
+    }
+
+    public void UpdateAutoSaveStatus(bool isEnabled)
+    {
+        AutoSaveStatusTextBlock.Text = $"Autosave: {(isEnabled ? "On" : "Off")}";
+    }
+
+    public void UpdateLastSaved(DateTime lastSaved)
+    {
+        LastSavedTextBlock.Text = $"Last saved: {lastSaved:HH:mm:ss}";
+    }
+
+    #endregion
+
     private void OnDataChanged()
     {
         DataChanged?.Invoke(this, EventArgs.Empty);
+    }
+}
+
+public class TabNavigationEventArgs : EventArgs
+{
+    public int TabIndex { get; }
+
+    public TabNavigationEventArgs(int tabIndex)
+    {
+        TabIndex = tabIndex;
     }
 }
