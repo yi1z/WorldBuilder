@@ -1,0 +1,151 @@
+<Window x:Class="WorldBuilder.NewBookDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Create New Book" 
+        Height="400" 
+        Width="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F8F9FA">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Grid.Row="0" 
+                   Text="📚 Create New Book" 
+                   FontSize="24" 
+                   FontWeight="Bold"
+                   Foreground="#2C3E50"
+                   Margin="0,0,0,20"/>
+
+        <!-- Title Input -->
+        <StackPanel Grid.Row="1" Margin="0,0,0,15">
+            <TextBlock Text="Book Title *" 
+                      FontSize="14" 
+                      FontWeight="SemiBold"
+                      Foreground="#2C3E50"
+                      Margin="0,0,0,5"/>
+            <TextBox x:Name="TitleTextBox" 
+                    Height="35"
+                    FontSize="14"
+                    Padding="8"
+                    BorderBrush="#BDC3C7"
+                    BorderThickness="1"/>
+        </StackPanel>
+
+        <!-- Author Input -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,15">
+            <TextBlock Text="Author" 
+                      FontSize="14" 
+                      FontWeight="SemiBold"
+                      Foreground="#2C3E50"
+                      Margin="0,0,0,5"/>
+            <TextBox x:Name="AuthorTextBox" 
+                    Height="35"
+                    FontSize="14"
+                    Padding="8"
+                    BorderBrush="#BDC3C7"
+                    BorderThickness="1"/>
+        </StackPanel>
+
+        <!-- Description Input -->
+        <StackPanel Grid.Row="3" Margin="0,0,0,15">
+            <TextBlock Text="Description" 
+                      FontSize="14" 
+                      FontWeight="SemiBold"
+                      Foreground="#2C3E50"
+                      Margin="0,0,0,5"/>
+            <TextBox x:Name="DescriptionTextBox" 
+                    AcceptsReturn="True"
+                    TextWrapping="Wrap"
+                    VerticalScrollBarVisibility="Auto"
+                    FontSize="14"
+                    Padding="8"
+                    BorderBrush="#BDC3C7"
+                    BorderThickness="1"/>
+        </StackPanel>
+
+        <!-- Buttons -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1" 
+                   Content="Cancel" 
+                   Width="100" 
+                   Height="35"
+                   FontSize="14"
+                   Background="White"
+                   BorderBrush="#BDC3C7"
+                   BorderThickness="1"
+                   Margin="0,0,10,0"
+                   Click="Cancel_Click">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                           BorderBrush="{TemplateBinding BorderBrush}"
+                                           BorderThickness="{TemplateBinding BorderThickness}"
+                                           CornerRadius="5"
+                                           Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                        VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#ECF0F1"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+
+            <Button Grid.Column="2" 
+                   Content="Create" 
+                   Width="100" 
+                   Height="35"
+                   FontSize="14"
+                   Background="#27AE60"
+                   Foreground="White"
+                   BorderThickness="0"
+                   Click="Create_Click">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                           CornerRadius="5"
+                                           Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                        VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#229954"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </Grid>
+    </Grid>
+</Window>
+
