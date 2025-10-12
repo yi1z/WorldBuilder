@@ -40,7 +40,7 @@
                 <Border
                     Background="{StaticResource Color.White}"
                     BorderBrush="{StaticResource Color.Gray.200}"
-                    BorderThickness="0,1,1,0"
+                    BorderThickness="0,0,1,0"
                     Margin="0"
                     Padding="0"
                     >
@@ -360,7 +360,7 @@
             <Grid Grid.Column="1">
                 <Border Background="{StaticResource Color.White}"
                     BorderBrush="{StaticResource Color.Gray.200}"
-                    BorderThickness="0,1,0,1"
+                    BorderThickness="0,0,0,1"
                     Margin="0">
                     <Grid x:Name="EditorGrid">
                         <Grid.RowDefinitions>

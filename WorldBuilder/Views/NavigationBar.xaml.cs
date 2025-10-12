@@ -53,7 +53,7 @@ public partial class NavigationBar : UserControl
 
     private void SetActiveButtonStyle(Button button)
     {
-        button.Background = (System.Windows.Media.SolidColorBrush)Application.Current.Resources["Color.Gray.150"];
+        button.Background = (System.Windows.Media.SolidColorBrush)Application.Current.Resources["Color.Gray.200"];
         button.Foreground = (System.Windows.Media.SolidColorBrush)Application.Current.Resources["Color.Gray.900"];
         button.FontWeight = FontWeights.SemiBold;
     }

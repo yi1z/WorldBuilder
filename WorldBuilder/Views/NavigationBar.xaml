@@ -7,6 +7,33 @@
              mc:Ignorable="d" 
              d:DesignHeight="60" d:DesignWidth="1200">
     
+    <UserControl.Resources>
+        <!-- Shared Navigation Button Style -->
+        <Style x:Key="NavButtonStyle" TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="NavBorder"
+                               Background="{TemplateBinding Background}"
+                               CornerRadius="4"
+                               Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="NavBorder" Property="Background" Value="#F6F8FA"/>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+   
     <!-- Modern Navigation Bar -->
     <Border Background="{StaticResource Color.White}"
             BorderBrush="{StaticResource Color.Gray.200}"
@@ -30,12 +57,14 @@
                     ToolTip="Back to Dashboard">
                 <StackPanel Orientation="Horizontal">
                     <materialDesign:PackIcon Kind="ArrowLeft" 
-                                            Width="18" Height="18"
+                                            Width="22" Height="22"
                                             VerticalAlignment="Center"
-                                            Margin="0,0,8,0"/>
+                                            Margin="0,0,8,0"
+                                            Foreground="{StaticResource Color.Gray.700}"/>
                     <TextBlock Text="Dashboard" 
-                              FontSize="14"
-                              VerticalAlignment="Center"/>
+                              FontSize="18"
+                              VerticalAlignment="Center"
+                              Foreground="{StaticResource Color.Gray.700}"/>
                 </StackPanel>
             </Button>
             
@@ -45,6 +74,7 @@
                        HorizontalAlignment="Center">
                 <Button x:Name="NavMainWriting"
                         Content="📝 Main Writing"
+                        Style="{StaticResource NavButtonStyle}"
                         Height="36"
                         Padding="16,0"
                         Margin="4,0"
@@ -55,52 +85,11 @@
                         BorderThickness="0"
                         Cursor="Hand"
                         Click="NavTab_Click"
-                        Tag="0">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border x:Name="NavBorder"
-                                               Background="{TemplateBinding Background}"
-                                               CornerRadius="4"
-                                               Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter HorizontalAlignment="Center" 
-                                                            VerticalAlignment="Center"/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Trigger.EnterActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <ColorAnimation Storyboard.TargetName="NavBorder"
-                                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                                          To="#F6F8FA"
-                                                                          Duration="0:0:0.15"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </Trigger.EnterActions>
-                                                <Trigger.ExitActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <ColorAnimation Storyboard.TargetName="NavBorder"
-                                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                                          To="Transparent"
-                                                                          Duration="0:0:0.15"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </Trigger.ExitActions>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </Button.Style>
-                </Button>
+                        Tag="0"/>
                 
                 <Button x:Name="NavCharacters"
                         Content="👥 Characters"
+                        Style="{StaticResource NavButtonStyle}"
                         Height="36"
                         Padding="16,0"
                         Margin="4,0"
@@ -110,52 +99,11 @@
                         BorderThickness="0"
                         Cursor="Hand"
                         Click="NavTab_Click"
-                        Tag="1">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border x:Name="NavBorder"
-                                               Background="{TemplateBinding Background}"
-                                               CornerRadius="4"
-                                               Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter HorizontalAlignment="Center" 
-                                                            VerticalAlignment="Center"/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Trigger.EnterActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <ColorAnimation Storyboard.TargetName="NavBorder"
-                                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                                          To="#F6F8FA"
-                                                                          Duration="0:0:0.15"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </Trigger.EnterActions>
-                                                <Trigger.ExitActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <ColorAnimation Storyboard.TargetName="NavBorder"
-                                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                                          To="Transparent"
-                                                                          Duration="0:0:0.15"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </Trigger.ExitActions>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </Button.Style>
-                </Button>
+                        Tag="1"/>
                 
                 <Button x:Name="NavPlotOutline"
                         Content="📋 Plot Outline"
+                        Style="{StaticResource NavButtonStyle}"
                         Height="36"
                         Padding="16,0"
                         Margin="4,0"
@@ -165,52 +113,11 @@
                         BorderThickness="0"
                         Cursor="Hand"
                         Click="NavTab_Click"
-                        Tag="2">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border x:Name="NavBorder"
-                                               Background="{TemplateBinding Background}"
-                                               CornerRadius="4"
-                                               Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter HorizontalAlignment="Center" 
-                                                            VerticalAlignment="Center"/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Trigger.EnterActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <ColorAnimation Storyboard.TargetName="NavBorder"
-                                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                                          To="#F6F8FA"
-                                                                          Duration="0:0:0.15"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </Trigger.EnterActions>
-                                                <Trigger.ExitActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <ColorAnimation Storyboard.TargetName="NavBorder"
-                                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                                          To="Transparent"
-                                                                          Duration="0:0:0.15"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </Trigger.ExitActions>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </Button.Style>
-                </Button>
+                        Tag="2"/>
                 
                 <Button x:Name="NavSettings"
                         Content="🌍 Settings"
+                        Style="{StaticResource NavButtonStyle}"
                         Height="36"
                         Padding="16,0"
                         Margin="4,0"
@@ -220,49 +127,7 @@
                         BorderThickness="0"
                         Cursor="Hand"
                         Click="NavTab_Click"
-                        Tag="3">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border x:Name="NavBorder"
-                                               Background="{TemplateBinding Background}"
-                                               CornerRadius="4"
-                                               Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter HorizontalAlignment="Center" 
-                                                            VerticalAlignment="Center"/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Trigger.EnterActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <ColorAnimation Storyboard.TargetName="NavBorder"
-                                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                                          To="#F6F8FA"
-                                                                          Duration="0:0:0.15"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </Trigger.EnterActions>
-                                                <Trigger.ExitActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <ColorAnimation Storyboard.TargetName="NavBorder"
-                                                                          Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)"
-                                                                          To="Transparent"
-                                                                          Duration="0:0:0.15"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </Trigger.ExitActions>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </Button.Style>
-                </Button>
+                        Tag="3"/>
             </StackPanel>
             
             <!-- Book Info -->
