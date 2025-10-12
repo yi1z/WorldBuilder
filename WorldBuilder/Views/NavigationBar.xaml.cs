@@ -47,16 +47,14 @@ public partial class NavigationBar : UserControl
     private void ResetButtonStyle(Button button)
     {
         button.Background = System.Windows.Media.Brushes.Transparent;
-        button.Foreground = new System.Windows.Media.SolidColorBrush(
-            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#586069"));
+        button.Foreground = (System.Windows.Media.SolidColorBrush)Application.Current.Resources["Color.Gray.600"];
         button.FontWeight = FontWeights.Normal;
     }
 
     private void SetActiveButtonStyle(Button button)
     {
-        button.Background = new System.Windows.Media.SolidColorBrush(
-            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#6A5ACD"));
-        button.Foreground = System.Windows.Media.Brushes.White;
+        button.Background = (System.Windows.Media.SolidColorBrush)Application.Current.Resources["Color.Gray.150"];
+        button.Foreground = (System.Windows.Media.SolidColorBrush)Application.Current.Resources["Color.Gray.900"];
         button.FontWeight = FontWeights.SemiBold;
     }
 
