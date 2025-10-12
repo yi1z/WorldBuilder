@@ -934,21 +934,15 @@ public partial class MainWritingTab : UserControl
             return;
         }
 
-        var result = MessageBox.Show(
-            "This will auto-format your chapter:\n\n" +
-            "• Fix paragraph indentation\n" +
-            "• Standardize dialogue formatting\n" +
-            "• Remove extra blank lines\n" +
-            "• Add proper spacing\n\n" +
-            "This action cannot be undone. Continue?",
-            "Auto Format",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question);
-
-        if (result == MessageBoxResult.Yes)
+        var dialog = new AutoFormatDialog
+        {
+            Owner = Window.GetWindow(this)
+        };
+        
+        if (dialog.ShowDialog() == true)
         {
             string originalText = textRange.Text;
-            string formattedText = AutoFormatText(originalText);
+            string formattedText = AutoFormatText(originalText, dialog);
             
             // Clear and rebuild document with formatted text
             MainWritingTextBox.Document.Blocks.Clear();
@@ -967,7 +961,7 @@ public partial class MainWritingTab : UserControl
         }
     }
 
-    private string AutoFormatText(string text)
+    private string AutoFormatText(string text, AutoFormatDialog options)
     {
         if (string.IsNullOrWhiteSpace(text))
             return text;
@@ -979,9 +973,17 @@ public partial class MainWritingTab : UserControl
         foreach (var paragraph in paragraphs)
         {
             if (string.IsNullOrWhiteSpace(paragraph))
+            {
+                // If not removing extra lines, keep empty paragraphs
+                if (!options.RemoveExtraLines)
+                {
+                    formattedParagraphs.Add("");
+                }
                 continue;
+            }
 
-            var lines = paragraph.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+            var lines = paragraph.Split(new[] { "\r\n", "\n" }, 
+                options.RemoveExtraLines ? StringSplitOptions.RemoveEmptyEntries : StringSplitOptions.None);
             var trimmedLines = new List<string>();
 
             foreach (var line in lines)
@@ -989,27 +991,44 @@ public partial class MainWritingTab : UserControl
                 string trimmedLine = line.Trim();
                 
                 if (string.IsNullOrWhiteSpace(trimmedLine))
+                {
+                    if (!options.RemoveExtraLines)
+                    {
+                        trimmedLines.Add("");
+                    }
                     continue;
+                }
 
                 // Check if it's a scene divider
-                if (trimmedLine.StartsWith("***") || 
-                    trimmedLine.StartsWith("* * *") || 
-                    trimmedLine.All(c => c == '-' || c == '*' || char.IsWhiteSpace(c)))
+                bool isSceneDivider = trimmedLine.StartsWith("***") || 
+                                     trimmedLine.StartsWith("* * *") || 
+                                     trimmedLine.All(c => c == '-' || c == '*' || char.IsWhiteSpace(c));
+                
+                if (isSceneDivider && options.PreserveSceneBreaks)
                 {
                     trimmedLines.Add(trimmedLine);
                     continue;
                 }
 
                 // Check if it's dialogue (starts with quote)
-                if (trimmedLine.StartsWith("\"") || trimmedLine.StartsWith("“") || trimmedLine.StartsWith("'"))
+                bool isDialogue = trimmedLine.StartsWith("\"") || 
+                                 trimmedLine.StartsWith("\u201C") || 
+                                 trimmedLine.StartsWith("'");
+                
+                if (isDialogue && options.FormatDialogue && options.IndentParagraphs)
                 {
                     // Dialogue: indent with tab
                     trimmedLines.Add("\t" + trimmedLine);
                 }
-                else
+                else if (options.IndentParagraphs && !isSceneDivider)
                 {
                     // Regular paragraph: indent with tab
                     trimmedLines.Add("\t" + trimmedLine);
+                }
+                else
+                {
+                    // No indentation
+                    trimmedLines.Add(trimmedLine);
                 }
             }
 

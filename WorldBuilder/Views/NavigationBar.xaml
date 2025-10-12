@@ -56,12 +56,12 @@
                     Click="BackToDashboard_Click"
                     ToolTip="Back to Dashboard">
                 <StackPanel Orientation="Horizontal">
-                    <materialDesign:PackIcon Kind="ArrowLeft" 
+                    <!-- <materialDesign:PackIcon Kind="ArrowLeft" 
                                             Width="22" Height="22"
                                             VerticalAlignment="Center"
                                             Margin="0,0,8,0"
-                                            Foreground="{StaticResource Color.Gray.700}"/>
-                    <TextBlock Text="Dashboard" 
+                                            Foreground="{StaticResource Color.Gray.700}"/> -->
+                    <TextBlock Text="Back to Dashboard" 
                               FontSize="18"
                               VerticalAlignment="Center"
                               Foreground="{StaticResource Color.Gray.700}"/>
@@ -142,10 +142,12 @@
                     <materialDesign:PackIcon Kind="BookInformationVariant" 
                                             Width="18" Height="18"
                                             VerticalAlignment="Center"
-                                            Margin="0,0,8,0"/>
+                                            Margin="0,0,8,0"
+                                            Foreground="{StaticResource Color.Gray.700}"/>
                     <TextBlock Text="Book Info" 
                               FontSize="14"
-                              VerticalAlignment="Center"/>
+                              VerticalAlignment="Center"
+                              Foreground="{StaticResource Color.Gray.700}"/>
                 </StackPanel>
             </Button>
         </Grid>
