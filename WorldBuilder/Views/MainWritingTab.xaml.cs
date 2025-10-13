@@ -23,6 +23,7 @@ public partial class MainWritingTab : UserControl
     // Drag and Drop state
     private object? _draggedItem = null;
     private TreeViewItem? _draggedTreeViewItem = null;
+    private TreeViewItem? _clickedTreeViewItem = null; // Track which item was actually clicked
     private Point _startPoint;
     private bool _isDragging = false;
     private bool _isDragOperation = false;
@@ -217,32 +218,34 @@ public partial class MainWritingTab : UserControl
     // Single-click expand handler
     private void TreeViewItem_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (sender is TreeViewItem item && item.DataContext is Volume)
+        if (sender is TreeViewItem item)
         {
-            // Check if the click is on a button or a child TreeViewItem
+            // Find the actual TreeViewItem that was clicked (could be a child)
             var originalSource = e.OriginalSource as DependencyObject;
+            var clickedItem = (originalSource != null ? FindParent<TreeViewItem>(originalSource) : null) ?? item;
             
-            // Don't handle if clicking on a button
-            if (originalSource != null)
+            // Store which item was actually clicked for drag operations
+            _clickedTreeViewItem = clickedItem;
+            _startPoint = e.GetPosition(null);
+            
+            // Only handle volume expansion if we clicked directly on the volume (not a child chapter)
+            if (item.DataContext is Volume && clickedItem == item)
             {
-                var button = FindParent<Button>(originalSource);
-                if (button != null)
+                // Check if the click is on a button
+                if (originalSource != null)
                 {
-                    return; // Let the button handle the click
+                    var button = FindParent<Button>(originalSource);
+                    if (button != null)
+                    {
+                        return; // Let the button handle the click
+                    }
                 }
                 
-                // Don't handle if clicking on a child TreeViewItem (chapter)
-                var clickedTreeViewItem = FindParent<TreeViewItem>(originalSource);
-                if (clickedTreeViewItem != null && clickedTreeViewItem != item)
-                {
-                    return; // This is a click on a child item
-                }
+                // Toggle expansion on single click for volumes
+                item.IsExpanded = !item.IsExpanded;
+                item.IsSelected = true;
+                e.Handled = true;
             }
-            
-            // Toggle expansion on single click for volumes
-            item.IsExpanded = !item.IsExpanded;
-            item.IsSelected = true;
-            e.Handled = true;
         }
     }
     
@@ -1094,13 +1097,12 @@ public partial class MainWritingTab : UserControl
             return;
         }
 
-        if (!_isDragging && sender is TreeViewItem item)
+        if (!_isDragging && _clickedTreeViewItem != null)
         {
-            _startPoint = e.GetPosition(null);
             _isDragging = true;
         }
 
-        if (_isDragging && _draggedItem == null && !_isDragOperation)
+        if (_isDragging && _draggedItem == null && !_isDragOperation && _clickedTreeViewItem != null)
         {
             var currentPosition = e.GetPosition(null);
             var diff = _startPoint - currentPosition;
@@ -1108,38 +1110,38 @@ public partial class MainWritingTab : UserControl
             if (Math.Abs(diff.X) > SystemParameters.MinimumHorizontalDragDistance ||
                 Math.Abs(diff.Y) > SystemParameters.MinimumVerticalDragDistance)
             {
-                if (sender is TreeViewItem treeViewItem)
+                // Use the clicked item, not the sender (which could be a parent)
+                var treeViewItem = _clickedTreeViewItem;
+                _draggedItem = treeViewItem.DataContext;
+                _draggedTreeViewItem = treeViewItem;
+                _isDragOperation = true;
+                
+                // Add visual feedback to dragged item
+                var border = treeViewItem.Template?.FindName("Bd", treeViewItem) as Border;
+                if (border != null)
                 {
-                    _draggedItem = treeViewItem.DataContext;
-                    _draggedTreeViewItem = treeViewItem;
-                    _isDragOperation = true;
-                    
-                    // Add visual feedback to dragged item
-                    var border = treeViewItem.Template?.FindName("Bd", treeViewItem) as Border;
-                    if (border != null)
-                    {
-                        var opacityAnim = new DoubleAnimation(0.5, TimeSpan.FromMilliseconds(200));
-                        border.BeginAnimation(UIElement.OpacityProperty, opacityAnim);
-                    }
-                    
-                    DragDrop.DoDragDrop(treeViewItem, _draggedItem, DragDropEffects.Move);
-                    
-                    // Reset visual feedback
-                    if (border != null)
-                    {
-                        var opacityAnim = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(200));
-                        border.BeginAnimation(UIElement.OpacityProperty, opacityAnim);
-                    }
-                    
-                    // Reset state
-                    _draggedItem = null;
-                    _draggedTreeViewItem = null;
-                    _isDragging = false;
-                    _isDragOperation = false;
-                    
-                    // Clear all drop indicators
-                    ClearAllDropIndicators();
+                    var opacityAnim = new DoubleAnimation(0.5, TimeSpan.FromMilliseconds(200));
+                    border.BeginAnimation(UIElement.OpacityProperty, opacityAnim);
                 }
+                
+                DragDrop.DoDragDrop(treeViewItem, _draggedItem, DragDropEffects.Move);
+                
+                // Reset visual feedback
+                if (border != null)
+                {
+                    var opacityAnim = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(200));
+                    border.BeginAnimation(UIElement.OpacityProperty, opacityAnim);
+                }
+                
+                // Reset state
+                _draggedItem = null;
+                _draggedTreeViewItem = null;
+                _clickedTreeViewItem = null;
+                _isDragging = false;
+                _isDragOperation = false;
+                
+                // Clear all drop indicators
+                ClearAllDropIndicators();
             }
         }
     }
@@ -1215,7 +1217,9 @@ public partial class MainWritingTab : UserControl
         {
             _draggedItem = null;
             _draggedTreeViewItem = null;
+            _clickedTreeViewItem = null;
             _isDragging = false;
+            _isDragOperation = false;
         }
     }
 
@@ -1224,6 +1228,16 @@ public partial class MainWritingTab : UserControl
         if (sender is TreeViewItem item)
         {
             HideDropIndicator(item);
+        }
+    }
+    
+    private void TreeViewItem_PreviewMouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        // Reset clicked item when mouse button is released
+        if (_clickedTreeViewItem != null && !_isDragOperation)
+        {
+            _clickedTreeViewItem = null;
+            _isDragging = false;
         }
     }
 

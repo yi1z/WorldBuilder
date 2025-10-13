@@ -149,6 +149,7 @@
                                         <Setter Property="IsExpanded" Value="False"/>
                                         <Setter Property="Focusable" Value="True"/>
                                         <EventSetter Event="PreviewMouseLeftButtonDown" Handler="TreeViewItem_PreviewMouseLeftButtonDown"/>
+                                        <EventSetter Event="PreviewMouseLeftButtonUp" Handler="TreeViewItem_PreviewMouseLeftButtonUp"/>
                                         <EventSetter Event="PreviewMouseMove" Handler="TreeViewItem_PreviewMouseMove"/>
                                         <EventSetter Event="Drop" Handler="TreeViewItem_Drop"/>
                                         <EventSetter Event="DragOver" Handler="TreeViewItem_DragOver"/>
