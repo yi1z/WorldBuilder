@@ -99,6 +99,7 @@ public partial class MainWindow : Window
             {
                 Volumes = MainWritingTab.GetVolumes(),
                 Characters = CharactersTab.GetCharacters(),
+                CharacterFolders = CharactersTab.GetFolders(),
                 PlotPoints = PlotOutlineTab.GetPlotPoints(),
                 Settings = SettingsTab.GetSettings()
             };
@@ -142,6 +143,10 @@ public partial class MainWindow : Window
                 // Load data into tabs
                 MainWritingTab.LoadVolumes(projectData.Volumes);
                 CharactersTab.LoadCharacters(projectData.Characters);
+                if (projectData.CharacterFolders != null)
+                {
+                    CharactersTab.LoadFolders(projectData.CharacterFolders);
+                }
                 PlotOutlineTab.LoadPlotPoints(projectData.PlotPoints);
                 SettingsTab.LoadSettings(projectData.Settings);
 

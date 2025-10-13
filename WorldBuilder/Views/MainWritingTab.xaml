@@ -198,7 +198,11 @@
                                             Padding="0"
                                             Margin="0,2"
                                             CornerRadius="4"
-                                            x:Name="VolumeContainer">
+                                            x:Name="VolumeContainer"
+                                            AllowDrop="True"
+                                            Drop="Volume_Drop"
+                                            DragOver="Volume_DragOver"
+                                            DragLeave="Volume_DragLeave">
                                             <Border.ContextMenu>
                                                 <ContextMenu>
                                                     <MenuItem Header="Add Chapter" Click="AddChapterToVolume_Click">
@@ -312,7 +316,13 @@
                                             Padding="8,7"
                                             Margin="0,1"
                                             CornerRadius="4"
-                                            x:Name="ChapterContainer">
+                                            x:Name="ChapterContainer"
+                                            PreviewMouseLeftButtonDown="Chapter_PreviewMouseLeftButtonDown"
+                                            PreviewMouseMove="Chapter_PreviewMouseMove"
+                                            AllowDrop="True"
+                                            Drop="Chapter_Drop"
+                                            DragOver="Chapter_DragOver"
+                                            DragLeave="Chapter_DragLeave">
                                             <Border.ContextMenu>
                                                 <ContextMenu>
                                                     <MenuItem Header="Rename" Click="RenameChapter_Click">
@@ -365,9 +375,20 @@
                          Width="5"
                          HorizontalAlignment="Stretch"
                          VerticalAlignment="Stretch"
-                         Background="Transparent"
                          ShowsPreview="False"
-                         Cursor="SizeWE"/>
+                         Background="{StaticResource Color.White}"
+                         Cursor="SizeWE">
+                <GridSplitter.Style>
+                    <Style TargetType="GridSplitter">
+                        <Setter Property="Background" Value="{StaticResource Color.White}"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource Color.Gray.200}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </GridSplitter.Style>
+            </GridSplitter>
 
             <!-- Flat Main Writing Area -->
             <Grid Grid.Column="2">
