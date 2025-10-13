@@ -752,7 +752,7 @@ public partial class MainWritingTab : UserControl
 
     private void SortVolumesByName()
     {
-        var sortedVolumes = _volumes.OrderBy(v => v.Title).ToList();
+        var sortedVolumes = _volumes.OrderBy(v => v.Title, new NaturalStringComparer()).ToList();
         _volumes.Clear();
         foreach (var volume in sortedVolumes)
         {
@@ -763,7 +763,7 @@ public partial class MainWritingTab : UserControl
 
     private void SortVolumesByNameDescending()
     {
-        var sortedVolumes = _volumes.OrderByDescending(v => v.Title).ToList();
+        var sortedVolumes = _volumes.OrderByDescending(v => v.Title, new NaturalStringComparer()).ToList();
         _volumes.Clear();
         foreach (var volume in sortedVolumes)
         {
@@ -776,7 +776,7 @@ public partial class MainWritingTab : UserControl
     {
         foreach (var volume in _volumes)
         {
-            var sortedChapters = volume.Chapters.OrderBy(c => c.Title).ToList();
+            var sortedChapters = volume.Chapters.OrderBy(c => c.Title, new NaturalStringComparer()).ToList();
             volume.Chapters.Clear();
             foreach (var chapter in sortedChapters)
             {
@@ -790,7 +790,7 @@ public partial class MainWritingTab : UserControl
     {
         foreach (var volume in _volumes)
         {
-            var sortedChapters = volume.Chapters.OrderByDescending(c => c.Title).ToList();
+            var sortedChapters = volume.Chapters.OrderByDescending(c => c.Title, new NaturalStringComparer()).ToList();
             volume.Chapters.Clear();
             foreach (var chapter in sortedChapters)
             {
@@ -798,6 +798,58 @@ public partial class MainWritingTab : UserControl
             }
         }
         OnDataChanged();
+    }
+
+    /// <summary>
+    /// Natural string comparer that sorts numbers numerically instead of alphabetically.
+    /// For example: "Chapter 2" comes before "Chapter 10"
+    /// </summary>
+    private class NaturalStringComparer : IComparer<string>
+    {
+        public int Compare(string? x, string? y)
+        {
+            if (x == null && y == null) return 0;
+            if (x == null) return -1;
+            if (y == null) return 1;
+
+            int xIndex = 0, yIndex = 0;
+
+            while (xIndex < x.Length && yIndex < y.Length)
+            {
+                if (char.IsDigit(x[xIndex]) && char.IsDigit(y[yIndex]))
+                {
+                    // Both are digits, compare numerically
+                    int xNum = ExtractNumber(x, ref xIndex);
+                    int yNum = ExtractNumber(y, ref yIndex);
+
+                    if (xNum != yNum)
+                        return xNum.CompareTo(yNum);
+                }
+                else
+                {
+                    // Compare as characters (case-insensitive)
+                    int result = char.ToLowerInvariant(x[xIndex]).CompareTo(char.ToLowerInvariant(y[yIndex]));
+                    if (result != 0)
+                        return result;
+
+                    xIndex++;
+                    yIndex++;
+                }
+            }
+
+            return x.Length.CompareTo(y.Length);
+        }
+
+        private int ExtractNumber(string str, ref int index)
+        {
+            int number = 0;
+            while (index < str.Length && char.IsDigit(str[index]))
+            {
+                number = number * 10 + (str[index] - '0');
+                index++;
+            }
+            return number;
+        }
     }
 
     #endregion
