@@ -27,6 +27,8 @@ public partial class MainWritingTab : UserControl
     private Point _startPoint;
     private bool _isDragging = false;
     private bool _isDragOperation = false;
+    private ScrollViewer? _sidebarScrollViewer = null;
+    private System.Windows.Threading.DispatcherTimer? _autoScrollTimer = null;
 
     public event EventHandler? DataChanged;
     public event EventHandler? NavigateToTab;
@@ -39,6 +41,16 @@ public partial class MainWritingTab : UserControl
         StructureTreeView.ItemsSource = _volumes;
         UpdateEmptyState();
         UpdateStructureCount();
+        
+        // Find the ScrollViewer in the sidebar
+        _sidebarScrollViewer = FindParent<ScrollViewer>(StructureTreeView);
+        
+        // Initialize auto-scroll timer
+        _autoScrollTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(50)
+        };
+        _autoScrollTimer.Tick += AutoScrollTimer_Tick;
         
         // Wire up navigation bar events
         NavigationBar.SetActiveTab(0); // Main Writing tab
@@ -701,6 +713,159 @@ public partial class MainWritingTab : UserControl
 
     #endregion
 
+    #region Sort Functionality
+
+    private void SortButton_Click(object sender, RoutedEventArgs e)
+    {
+        var contextMenu = new ContextMenu();
+        
+        // Volume sort options
+        var volumeHeader = new MenuItem { Header = "Sort Volumes", IsEnabled = false };
+        contextMenu.Items.Add(volumeHeader);
+        
+        var sortVolumesByName = new MenuItem 
+        { 
+            Header = "Sort Volumes by Name (A-Z)"
+        };
+        sortVolumesByName.Click += (s, args) => SortVolumesByName();
+        contextMenu.Items.Add(sortVolumesByName);
+        
+        var sortVolumesByNameDesc = new MenuItem 
+        { 
+            Header = "Sort Volumes by Name (Z-A)"
+        };
+        sortVolumesByNameDesc.Click += (s, args) => SortVolumesByNameDescending();
+        contextMenu.Items.Add(sortVolumesByNameDesc);
+        
+        contextMenu.Items.Add(new Separator());
+        
+        // Chapter sort options
+        var chapterHeader = new MenuItem { Header = "Sort Chapters", IsEnabled = false };
+        contextMenu.Items.Add(chapterHeader);
+        
+        var sortChaptersByName = new MenuItem 
+        { 
+            Header = "Sort All Chapters by Name (A-Z)"
+        };
+        sortChaptersByName.Click += (s, args) => SortAllChaptersByName();
+        contextMenu.Items.Add(sortChaptersByName);
+        
+        var sortChaptersByNameDesc = new MenuItem 
+        { 
+            Header = "Sort All Chapters by Name (Z-A)"
+        };
+        sortChaptersByNameDesc.Click += (s, args) => SortAllChaptersByNameDescending();
+        contextMenu.Items.Add(sortChaptersByNameDesc);
+        
+        contextMenu.PlacementTarget = sender as Button;
+        contextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        contextMenu.IsOpen = true;
+    }
+
+    private void SortVolumesByName()
+    {
+        var sortedVolumes = _volumes.OrderBy(v => v.Title, new NaturalStringComparer()).ToList();
+        _volumes.Clear();
+        foreach (var volume in sortedVolumes)
+        {
+            _volumes.Add(volume);
+        }
+        OnDataChanged();
+    }
+
+    private void SortVolumesByNameDescending()
+    {
+        var sortedVolumes = _volumes.OrderByDescending(v => v.Title, new NaturalStringComparer()).ToList();
+        _volumes.Clear();
+        foreach (var volume in sortedVolumes)
+        {
+            _volumes.Add(volume);
+        }
+        OnDataChanged();
+    }
+
+    private void SortAllChaptersByName()
+    {
+        foreach (var volume in _volumes)
+        {
+            var sortedChapters = volume.Chapters.OrderBy(c => c.Title, new NaturalStringComparer()).ToList();
+            volume.Chapters.Clear();
+            foreach (var chapter in sortedChapters)
+            {
+                volume.Chapters.Add(chapter);
+            }
+        }
+        OnDataChanged();
+    }
+
+    private void SortAllChaptersByNameDescending()
+    {
+        foreach (var volume in _volumes)
+        {
+            var sortedChapters = volume.Chapters.OrderByDescending(c => c.Title, new NaturalStringComparer()).ToList();
+            volume.Chapters.Clear();
+            foreach (var chapter in sortedChapters)
+            {
+                volume.Chapters.Add(chapter);
+            }
+        }
+        OnDataChanged();
+    }
+
+    /// <summary>
+    /// Natural string comparer that sorts numbers numerically instead of alphabetically.
+    /// For example: "Chapter 2" comes before "Chapter 10"
+    /// </summary>
+    private class NaturalStringComparer : IComparer<string>
+    {
+        public int Compare(string? x, string? y)
+        {
+            if (x == null && y == null) return 0;
+            if (x == null) return -1;
+            if (y == null) return 1;
+
+            int xIndex = 0, yIndex = 0;
+
+            while (xIndex < x.Length && yIndex < y.Length)
+            {
+                if (char.IsDigit(x[xIndex]) && char.IsDigit(y[yIndex]))
+                {
+                    // Both are digits, compare numerically
+                    int xNum = ExtractNumber(x, ref xIndex);
+                    int yNum = ExtractNumber(y, ref yIndex);
+
+                    if (xNum != yNum)
+                        return xNum.CompareTo(yNum);
+                }
+                else
+                {
+                    // Compare as characters (case-insensitive)
+                    int result = char.ToLowerInvariant(x[xIndex]).CompareTo(char.ToLowerInvariant(y[yIndex]));
+                    if (result != 0)
+                        return result;
+
+                    xIndex++;
+                    yIndex++;
+                }
+            }
+
+            return x.Length.CompareTo(y.Length);
+        }
+
+        private int ExtractNumber(string str, ref int index)
+        {
+            int number = 0;
+            while (index < str.Length && char.IsDigit(str[index]))
+            {
+                number = number * 10 + (str[index] - '0');
+                index++;
+            }
+            return number;
+        }
+    }
+
+    #endregion
+
     #region Focus Mode
 
     private void FocusMode_Toggled(object sender, RoutedEventArgs e)
@@ -1163,15 +1328,12 @@ public partial class MainWritingTab : UserControl
             return;
         }
 
+        // Check if we need to auto-scroll
+        CheckAutoScroll(e);
+
         // Determine drop position
         var position = e.GetPosition(targetItem);
         var dropPosition = GetDropPosition(targetItem, position);
-        
-        // Special handling for volume-to-volume drags: always show indicator on top
-        if (_draggedItem is Volume && targetDataContext is Volume)
-        {
-            dropPosition = DropPosition.Top;
-        }
         
         // Show appropriate drop indicator
         ShowDropIndicator(targetItem, dropPosition);
@@ -1194,12 +1356,19 @@ public partial class MainWritingTab : UserControl
         {
             // Clear all drop indicators
             ClearAllDropIndicators();
+            
+            // Stop auto-scrolling
+            if (_autoScrollTimer != null)
+            {
+                _autoScrollTimer.Stop();
+            }
 
             // Handle different drop scenarios
             if (_draggedItem is Volume draggedVolume && targetDataContext is Volume targetVolume)
             {
-                // Moving volume to new position - always insert above
-                HandleVolumeReorder(draggedVolume, targetVolume, targetItem, e, DropPosition.Top);
+                // Moving volume to new position - use actual drop position
+                var dropPosition = GetDropPosition(targetItem, e.GetPosition(targetItem));
+                HandleVolumeReorder(draggedVolume, targetVolume, targetItem, e, dropPosition);
             }
             else if (_draggedItem is Chapter draggedChapter && targetDataContext is Chapter targetChapter)
             {
@@ -1216,6 +1385,8 @@ public partial class MainWritingTab : UserControl
         }
         catch (Exception ex)
         {
+            Console.WriteLine($"Error during drag and drop: {ex.Message}");
+            Console.WriteLine($"Stack trace: {ex.StackTrace}");
             MessageBox.Show($"Error during drag and drop: {ex.Message}", "Error", 
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
@@ -1234,6 +1405,12 @@ public partial class MainWritingTab : UserControl
         if (sender is TreeViewItem item)
         {
             HideDropIndicator(item);
+        }
+        
+        // Stop auto-scrolling when leaving the item
+        if (_autoScrollTimer != null)
+        {
+            _autoScrollTimer.Stop();
         }
     }
     
@@ -1459,6 +1636,64 @@ public partial class MainWritingTab : UserControl
 
         // Expand target volume to show the moved chapter
         ExpandTreeViewItem(targetVolume);
+    }
+
+    private void CheckAutoScroll(System.Windows.DragEventArgs e)
+    {
+        if (_sidebarScrollViewer == null || _autoScrollTimer == null)
+            return;
+
+        var scrollViewerBounds = new Rect(0, 0, _sidebarScrollViewer.ActualWidth, _sidebarScrollViewer.ActualHeight);
+        var mousePos = e.GetPosition(_sidebarScrollViewer);
+        
+        const double scrollZone = 30; // Distance from edge to trigger auto-scroll
+
+        bool shouldScroll = false;
+
+        // Check if mouse is near top edge
+        if (mousePos.Y < scrollZone && _sidebarScrollViewer.VerticalOffset > 0)
+        {
+            shouldScroll = true;
+        }
+        // Check if mouse is near bottom edge
+        else if (mousePos.Y > scrollViewerBounds.Height - scrollZone && 
+                 _sidebarScrollViewer.VerticalOffset < _sidebarScrollViewer.ScrollableHeight)
+        {
+            shouldScroll = true;
+        }
+
+        if (shouldScroll)
+        {
+            if (!_autoScrollTimer.IsEnabled)
+            {
+                _autoScrollTimer.Start();
+            }
+        }
+        else
+        {
+            _autoScrollTimer.Stop();
+        }
+    }
+
+    private void AutoScrollTimer_Tick(object? sender, EventArgs e)
+    {
+        if (_sidebarScrollViewer == null)
+            return;
+
+        var mousePos = System.Windows.Input.Mouse.GetPosition(_sidebarScrollViewer);
+        const double scrollSpeed = 5;
+
+        // Scroll up if near top
+        if (mousePos.Y < 30 && _sidebarScrollViewer.VerticalOffset > 0)
+        {
+            _sidebarScrollViewer.ScrollToVerticalOffset(_sidebarScrollViewer.VerticalOffset - scrollSpeed);
+        }
+        // Scroll down if near bottom
+        else if (mousePos.Y > _sidebarScrollViewer.ActualHeight - 30 && 
+                 _sidebarScrollViewer.VerticalOffset < _sidebarScrollViewer.ScrollableHeight)
+        {
+            _sidebarScrollViewer.ScrollToVerticalOffset(_sidebarScrollViewer.VerticalOffset + scrollSpeed);
+        }
     }
 
     #endregion

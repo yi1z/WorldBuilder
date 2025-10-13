@@ -1,6 +1,7 @@
 ﻿using System.Configuration;
 using System.Data;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -12,8 +13,28 @@ namespace WorldBuilder;
 /// </summary>
 public partial class App : Application
 {
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    static extern bool AttachConsole(int dwProcessId);
+
+    [DllImport("kernel32.dll")]
+    static extern bool FreeConsole();
+
     public App()
     {
+        // Attach to parent console (the terminal running dotnet run)
+        // -1 means attach to parent process console
+        if (!AttachConsole(-1))
+        {
+            // If attachment fails, try to allocate a new console
+            // This happens when running the exe directly (not via dotnet run)
+            // In that case, we'll just skip console output
+        }
+        else
+        {
+            Console.WriteLine("WorldBuilder started - Console attached");
+        }
+        
         // Reduce tooltip delay for faster tooltips
         ToolTipService.InitialShowDelayProperty.OverrideMetadata(
             typeof(DependencyObject),
@@ -26,8 +47,9 @@ public partial class App : Application
 
     private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
+        Console.WriteLine("Dispatcher Unhandled Exception");
         HandleException(e.Exception, "Dispatcher Unhandled Exception");
-        e.Handled = true; // Prevent app from crashing
+        // e.Handled = true; // Prevent app from crashing
     }
 
     private void CurrentDomain_UnhandledException(object sender, System.UnhandledExceptionEventArgs e)
@@ -44,12 +66,12 @@ public partial class App : Application
         errorMessage += $"Message: {ex.Message}\n\n";
         errorMessage += $"Stack Trace:\n{ex.StackTrace}";
 
-        // Print to console (visible in debug output)
-        System.Diagnostics.Debug.WriteLine("========================================");
-        System.Diagnostics.Debug.WriteLine($"ERROR: {source}");
-        System.Diagnostics.Debug.WriteLine($"Message: {ex.Message}");
-        System.Diagnostics.Debug.WriteLine($"Stack Trace:\n{ex.StackTrace}");
-        System.Diagnostics.Debug.WriteLine("========================================");
+        // // Print to console (visible in debug output)
+        // System.Diagnostics.Debug.WriteLine("========================================");
+        // System.Diagnostics.Debug.WriteLine($"ERROR: {source}");
+        // System.Diagnostics.Debug.WriteLine($"Message: {ex.Message}");
+        // System.Diagnostics.Debug.WriteLine($"Stack Trace:\n{ex.StackTrace}");
+        // System.Diagnostics.Debug.WriteLine("========================================");
 
         // Also print to console for command line
         Console.WriteLine("========================================");
@@ -59,7 +81,7 @@ public partial class App : Application
         Console.WriteLine("========================================");
 
         // Log to file
-        LogExceptionToFile(ex, source);
+        // LogExceptionToFile(ex, source);
 
         // Show message box
         MessageBox.Show(errorMessage, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
