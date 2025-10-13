@@ -1167,6 +1167,12 @@ public partial class MainWritingTab : UserControl
         var position = e.GetPosition(targetItem);
         var dropPosition = GetDropPosition(targetItem, position);
         
+        // Special handling for volume-to-volume drags: always show indicator on top
+        if (_draggedItem is Volume && targetDataContext is Volume)
+        {
+            dropPosition = DropPosition.Top;
+        }
+        
         // Show appropriate drop indicator
         ShowDropIndicator(targetItem, dropPosition);
 
@@ -1192,8 +1198,8 @@ public partial class MainWritingTab : UserControl
             // Handle different drop scenarios
             if (_draggedItem is Volume draggedVolume && targetDataContext is Volume targetVolume)
             {
-                // Moving volume to new position
-                HandleVolumeReorder(draggedVolume, targetVolume, targetItem, e);
+                // Moving volume to new position - always insert above
+                HandleVolumeReorder(draggedVolume, targetVolume, targetItem, e, DropPosition.Top);
             }
             else if (_draggedItem is Chapter draggedChapter && targetDataContext is Chapter targetChapter)
             {
@@ -1344,14 +1350,12 @@ public partial class MainWritingTab : UserControl
         }
     }
 
-    private void HandleVolumeReorder(Volume draggedVolume, Volume targetVolume, TreeViewItem targetItem, System.Windows.DragEventArgs e)
+    private void HandleVolumeReorder(Volume draggedVolume, Volume targetVolume, TreeViewItem targetItem, System.Windows.DragEventArgs e, DropPosition position)
     {
         var draggedIndex = _volumes.IndexOf(draggedVolume);
         var targetIndex = _volumes.IndexOf(targetVolume);
 
         if (draggedIndex == targetIndex) return;
-
-        var position = GetDropPosition(targetItem, e.GetPosition(targetItem));
 
         // Remove from old position
         _volumes.RemoveAt(draggedIndex);
@@ -1421,8 +1425,37 @@ public partial class MainWritingTab : UserControl
         // Remove from source volume
         sourceVolume.Chapters.Remove(draggedChapter);
 
-        // Add to target volume at the end
-        targetVolume.Chapters.Add(draggedChapter);
+        // Determine where to insert in the target volume
+        var position = GetDropPosition(targetItem, e.GetPosition(targetItem));
+        
+        // Check if we're dropping on a specific chapter in the target volume
+        if (targetItem.DataContext is Chapter targetChapter)
+        {
+            var targetChapterIndex = targetVolume.Chapters.IndexOf(targetChapter);
+            
+            if (targetChapterIndex >= 0)
+            {
+                // Insert at the position of the target chapter
+                if (position == DropPosition.Bottom)
+                {
+                    targetVolume.Chapters.Insert(targetChapterIndex + 1, draggedChapter);
+                }
+                else
+                {
+                    targetVolume.Chapters.Insert(targetChapterIndex, draggedChapter);
+                }
+            }
+            else
+            {
+                // Fallback: add to end
+                targetVolume.Chapters.Add(draggedChapter);
+            }
+        }
+        else
+        {
+            // Dropping on the volume itself, add to the end
+            targetVolume.Chapters.Add(draggedChapter);
+        }
 
         // Expand target volume to show the moved chapter
         ExpandTreeViewItem(targetVolume);
