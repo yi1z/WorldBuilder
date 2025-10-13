@@ -19,6 +19,12 @@ public partial class MainWritingTab : UserControl
     private Chapter? _currentChapter = null;
     private bool _isUpdatingChapter = false;
     private bool _isFocusMode = false;
+    
+    // Drag and Drop state
+    private object? _draggedItem = null;
+    private TreeViewItem? _draggedTreeViewItem = null;
+    private Point _startPoint;
+    private bool _isDragging = false;
 
     public event EventHandler? DataChanged;
     public event EventHandler? NavigateToTab;
@@ -1076,4 +1082,330 @@ public partial class MainWritingTab : UserControl
     {
         DataChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    #region Drag and Drop
+
+    private void TreeViewItem_PreviewMouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (e.LeftButton != System.Windows.Input.MouseButtonState.Pressed)
+        {
+            _isDragging = false;
+            return;
+        }
+
+        if (!_isDragging && sender is TreeViewItem item)
+        {
+            _startPoint = e.GetPosition(null);
+            _isDragging = true;
+        }
+
+        if (_isDragging && _draggedItem == null)
+        {
+            var currentPosition = e.GetPosition(null);
+            var diff = _startPoint - currentPosition;
+
+            if (Math.Abs(diff.X) > SystemParameters.MinimumHorizontalDragDistance ||
+                Math.Abs(diff.Y) > SystemParameters.MinimumVerticalDragDistance)
+            {
+                if (sender is TreeViewItem treeViewItem)
+                {
+                    _draggedItem = treeViewItem.DataContext;
+                    _draggedTreeViewItem = treeViewItem;
+                    
+                    // Set cursor based on item type
+                    var cursor = _draggedItem is Volume 
+                        ? System.Windows.Input.Cursors.SizeAll 
+                        : System.Windows.Input.Cursors.Hand;
+                    
+                    DragDrop.DoDragDrop(treeViewItem, _draggedItem, DragDropEffects.Move);
+                    
+                    // Reset state
+                    _draggedItem = null;
+                    _draggedTreeViewItem = null;
+                    _isDragging = false;
+                    
+                    // Clear all drop indicators
+                    ClearAllDropIndicators();
+                }
+            }
+        }
+    }
+
+    private void TreeViewItem_DragOver(object sender, System.Windows.DragEventArgs e)
+    {
+        if (sender is not TreeViewItem targetItem)
+            return;
+
+        var targetDataContext = targetItem.DataContext;
+        if (targetDataContext == null || _draggedItem == null)
+            return;
+
+        // Don't allow dropping on itself
+        if (targetDataContext == _draggedItem)
+        {
+            e.Effects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+
+        // Determine drop position
+        var position = e.GetPosition(targetItem);
+        var dropPosition = GetDropPosition(targetItem, position);
+        
+        // Show appropriate drop indicator
+        ShowDropIndicator(targetItem, dropPosition);
+
+        // Set cursor
+        e.Effects = DragDropEffects.Move;
+        e.Handled = true;
+    }
+
+    private void TreeViewItem_Drop(object sender, System.Windows.DragEventArgs e)
+    {
+        if (sender is not TreeViewItem targetItem || _draggedItem == null)
+            return;
+
+        var targetDataContext = targetItem.DataContext;
+        if (targetDataContext == null)
+            return;
+
+        try
+        {
+            // Clear all drop indicators
+            ClearAllDropIndicators();
+
+            // Handle different drop scenarios
+            if (_draggedItem is Volume draggedVolume && targetDataContext is Volume targetVolume)
+            {
+                // Moving volume to new position
+                HandleVolumeReorder(draggedVolume, targetVolume, targetItem, e);
+            }
+            else if (_draggedItem is Chapter draggedChapter && targetDataContext is Chapter targetChapter)
+            {
+                // Moving chapter to new position
+                HandleChapterReorder(draggedChapter, targetChapter, targetItem, e);
+            }
+            else if (_draggedItem is Chapter draggedChapter2 && targetDataContext is Volume targetVolume2)
+            {
+                // Moving chapter to different volume
+                HandleChapterToVolume(draggedChapter2, targetVolume2, targetItem, e);
+            }
+
+            OnDataChanged();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Error during drag and drop: {ex.Message}", "Error", 
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _draggedItem = null;
+            _draggedTreeViewItem = null;
+            _isDragging = false;
+        }
+    }
+
+    private void TreeViewItem_DragLeave(object sender, System.Windows.DragEventArgs e)
+    {
+        if (sender is TreeViewItem item)
+        {
+            HideDropIndicator(item);
+        }
+    }
+
+    private void TreeViewItem_GiveFeedback(object sender, System.Windows.GiveFeedbackEventArgs e)
+    {
+        // Set cursor based on effect
+        if (e.Effects.HasFlag(DragDropEffects.Move))
+        {
+            e.UseDefaultCursors = false;
+            System.Windows.Input.Mouse.SetCursor(System.Windows.Input.Cursors.Hand);
+        }
+        else
+        {
+            e.UseDefaultCursors = true;
+        }
+        e.Handled = true;
+    }
+
+    private enum DropPosition
+    {
+        Top,
+        Bottom,
+        Inside
+    }
+
+    private DropPosition GetDropPosition(TreeViewItem item, Point position)
+    {
+        var itemHeight = item.ActualHeight;
+        var relativeY = position.Y;
+
+        // Determine if we're in the top or bottom third
+        if (relativeY < itemHeight / 3)
+            return DropPosition.Top;
+        else if (relativeY > itemHeight * 2 / 3)
+            return DropPosition.Bottom;
+        else
+            return DropPosition.Inside;
+    }
+
+    private void ShowDropIndicator(TreeViewItem item, DropPosition position)
+    {
+        HideDropIndicator(item);
+
+        var template = item.Template;
+        if (template == null) return;
+
+        if (position == DropPosition.Top)
+        {
+            var topIndicator = template.FindName("TopDropIndicator", item) as Border;
+            if (topIndicator != null)
+            {
+                topIndicator.Visibility = Visibility.Visible;
+                var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150));
+                topIndicator.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+            }
+        }
+        else if (position == DropPosition.Bottom)
+        {
+            var bottomIndicator = template.FindName("BottomDropIndicator", item) as Border;
+            if (bottomIndicator != null)
+            {
+                bottomIndicator.Visibility = Visibility.Visible;
+                var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150));
+                bottomIndicator.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+            }
+        }
+    }
+
+    private void HideDropIndicator(TreeViewItem item)
+    {
+        var template = item.Template;
+        if (template == null) return;
+
+        var topIndicator = template.FindName("TopDropIndicator", item) as Border;
+        var bottomIndicator = template.FindName("BottomDropIndicator", item) as Border;
+
+        if (topIndicator != null)
+        {
+            topIndicator.Visibility = Visibility.Collapsed;
+            topIndicator.Opacity = 0;
+        }
+
+        if (bottomIndicator != null)
+        {
+            bottomIndicator.Visibility = Visibility.Collapsed;
+            bottomIndicator.Opacity = 0;
+        }
+    }
+
+    private void ClearAllDropIndicators()
+    {
+        foreach (var volume in _volumes)
+        {
+            var volumeItem = FindTreeViewItem(StructureTreeView, volume);
+            if (volumeItem != null)
+            {
+                HideDropIndicator(volumeItem);
+
+                foreach (var chapter in volume.Chapters)
+                {
+                    var chapterItem = FindTreeViewItem(volumeItem, chapter);
+                    if (chapterItem != null)
+                    {
+                        HideDropIndicator(chapterItem);
+                    }
+                }
+            }
+        }
+    }
+
+    private void HandleVolumeReorder(Volume draggedVolume, Volume targetVolume, TreeViewItem targetItem, System.Windows.DragEventArgs e)
+    {
+        var draggedIndex = _volumes.IndexOf(draggedVolume);
+        var targetIndex = _volumes.IndexOf(targetVolume);
+
+        if (draggedIndex == targetIndex) return;
+
+        var position = GetDropPosition(targetItem, e.GetPosition(targetItem));
+
+        // Remove from old position
+        _volumes.RemoveAt(draggedIndex);
+
+        // Adjust target index if needed
+        if (draggedIndex < targetIndex)
+        {
+            targetIndex--;
+        }
+
+        // Insert at new position
+        if (position == DropPosition.Bottom)
+        {
+            targetIndex++;
+        }
+
+        _volumes.Insert(targetIndex, draggedVolume);
+    }
+
+    private void HandleChapterReorder(Chapter draggedChapter, Chapter targetChapter, TreeViewItem targetItem, System.Windows.DragEventArgs e)
+    {
+        var parentVolume = FindParentVolume(draggedChapter);
+        var targetParentVolume = FindParentVolume(targetChapter);
+
+        if (parentVolume == null || targetParentVolume == null) return;
+        if (parentVolume != targetParentVolume) return; // Different volumes, handle separately
+
+        var draggedIndex = parentVolume.Chapters.IndexOf(draggedChapter);
+        var targetIndex = parentVolume.Chapters.IndexOf(targetChapter);
+
+        if (draggedIndex == targetIndex) return;
+
+        var position = GetDropPosition(targetItem, e.GetPosition(targetItem));
+
+        // Remove from old position
+        parentVolume.Chapters.RemoveAt(draggedIndex);
+
+        // Adjust target index if needed
+        if (draggedIndex < targetIndex)
+        {
+            targetIndex--;
+        }
+
+        // Insert at new position
+        if (position == DropPosition.Bottom)
+        {
+            targetIndex++;
+        }
+
+        parentVolume.Chapters.Insert(targetIndex, draggedChapter);
+    }
+
+    private void HandleChapterToVolume(Chapter draggedChapter, Volume targetVolume, TreeViewItem targetItem, System.Windows.DragEventArgs e)
+    {
+        var sourceVolume = FindParentVolume(draggedChapter);
+        if (sourceVolume == null) return;
+
+        // Remove from source volume
+        sourceVolume.Chapters.Remove(draggedChapter);
+
+        // Add to target volume
+        var position = GetDropPosition(targetItem, e.GetPosition(targetItem));
+        
+        if (position == DropPosition.Bottom && targetVolume.Chapters.Count > 0)
+        {
+            // Insert at the end
+            targetVolume.Chapters.Add(draggedChapter);
+        }
+        else
+        {
+            // Insert at the beginning
+            targetVolume.Chapters.Insert(0, draggedChapter);
+        }
+
+        // Expand target volume to show the moved chapter
+        ExpandTreeViewItem(targetVolume);
+    }
+
+    #endregion
 }

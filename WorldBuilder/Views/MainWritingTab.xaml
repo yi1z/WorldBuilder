@@ -149,6 +149,11 @@
                                         <Setter Property="IsExpanded" Value="False"/>
                                         <Setter Property="Focusable" Value="True"/>
                                         <EventSetter Event="PreviewMouseLeftButtonDown" Handler="TreeViewItem_PreviewMouseLeftButtonDown"/>
+                                        <EventSetter Event="PreviewMouseMove" Handler="TreeViewItem_PreviewMouseMove"/>
+                                        <EventSetter Event="Drop" Handler="TreeViewItem_Drop"/>
+                                        <EventSetter Event="DragOver" Handler="TreeViewItem_DragOver"/>
+                                        <EventSetter Event="DragLeave" Handler="TreeViewItem_DragLeave"/>
+                                        <EventSetter Event="GiveFeedback" Handler="TreeViewItem_GiveFeedback"/>
                                         <!-- Custom template to remove default expander and use full width -->
                                         <Setter Property="Template">
                                             <Setter.Value>
@@ -158,6 +163,16 @@
                                                             <RowDefinition Height="Auto"/>
                                                             <RowDefinition/>
                                                         </Grid.RowDefinitions>
+                                                        
+                                                        <!-- Drop Indicator (Top) -->
+                                                        <Border x:Name="TopDropIndicator"
+                                                            Grid.Row="0"
+                                                            Height="3"
+                                                            Background="{StaticResource Color.Gray.800}"
+                                                            Margin="0,-1,0,0"
+                                                            HorizontalAlignment="Stretch"
+                                                            Visibility="Collapsed"
+                                                            Opacity="0"/>
                                                         
                                                         <!-- Header - Full Width -->
                                                         <Border Name="Bd"
@@ -170,6 +185,17 @@
                                                                             ContentSource="Header"
                                                                             HorizontalAlignment="Stretch"/>
                                                         </Border>
+                                                        
+                                                        <!-- Drop Indicator (Bottom) -->
+                                                        <Border x:Name="BottomDropIndicator"
+                                                            Grid.Row="0"
+                                                            Height="3"
+                                                            Background="{StaticResource Color.Gray.800}"
+                                                            Margin="0,0,0,-1"
+                                                            HorizontalAlignment="Stretch"
+                                                            Visibility="Collapsed"
+                                                            Opacity="0"
+                                                            VerticalAlignment="Bottom"/>
                                                         
                                                         <!-- Children -->
                                                         <ItemsPresenter Name="ItemsHost"
@@ -198,7 +224,8 @@
                                             Padding="0"
                                             Margin="0,2"
                                             CornerRadius="4"
-                                            x:Name="VolumeContainer">
+                                            x:Name="VolumeContainer"
+                                            AllowDrop="True">
                                             <Border.ContextMenu>
                                                 <ContextMenu>
                                                     <MenuItem Header="Add Chapter" Click="AddChapterToVolume_Click">
@@ -312,7 +339,8 @@
                                             Padding="8,7"
                                             Margin="0,1"
                                             CornerRadius="4"
-                                            x:Name="ChapterContainer">
+                                            x:Name="ChapterContainer"
+                                            AllowDrop="True">
                                             <Border.ContextMenu>
                                                 <ContextMenu>
                                                     <MenuItem Header="Rename" Click="RenameChapter_Click">
