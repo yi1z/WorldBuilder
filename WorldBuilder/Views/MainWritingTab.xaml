@@ -168,13 +168,14 @@
                                                         <!-- Drop Indicator (Above) - Outside the item -->
                                                         <Border x:Name="TopDropIndicator"
                                                             Grid.Row="0"
-                                                            Height="3"
+                                                            Height="4"
                                                             Background="#FF2196F3"
-                                                            Margin="0,-3,0,0"
+                                                            Margin="0,-4,0,0"
                                                             HorizontalAlignment="Stretch"
                                                             Visibility="Collapsed"
                                                             Opacity="0"
-                                                            Panel.ZIndex="1000"/>
+                                                            Panel.ZIndex="1000"
+                                                            VerticalAlignment="Top"/>
                                                         
                                                         <!-- Header - Full Width with drag feedback -->
                                                         <Border Name="Bd"
@@ -196,10 +197,10 @@
                                                         
                                                         <!-- Drop Indicator (Below) - Outside the item -->
                                                         <Border x:Name="BottomDropIndicator"
-                                                            Grid.Row="0"
-                                                            Height="3"
+                                                            Grid.Row="1"
+                                                            Height="4"
                                                             Background="#FF2196F3"
-                                                            Margin="0,0,0,-3"
+                                                            Margin="0,0,0,-4"
                                                             HorizontalAlignment="Stretch"
                                                             Visibility="Collapsed"
                                                             Opacity="0"
