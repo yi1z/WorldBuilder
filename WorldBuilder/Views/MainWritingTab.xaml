@@ -198,11 +198,7 @@
                                             Padding="0"
                                             Margin="0,2"
                                             CornerRadius="4"
-                                            x:Name="VolumeContainer"
-                                            AllowDrop="True"
-                                            Drop="Volume_Drop"
-                                            DragOver="Volume_DragOver"
-                                            DragLeave="Volume_DragLeave">
+                                            x:Name="VolumeContainer">
                                             <Border.ContextMenu>
                                                 <ContextMenu>
                                                     <MenuItem Header="Add Chapter" Click="AddChapterToVolume_Click">
@@ -316,13 +312,7 @@
                                             Padding="8,7"
                                             Margin="0,1"
                                             CornerRadius="4"
-                                            x:Name="ChapterContainer"
-                                            PreviewMouseLeftButtonDown="Chapter_PreviewMouseLeftButtonDown"
-                                            PreviewMouseMove="Chapter_PreviewMouseMove"
-                                            AllowDrop="True"
-                                            Drop="Chapter_Drop"
-                                            DragOver="Chapter_DragOver"
-                                            DragLeave="Chapter_DragLeave">
+                                            x:Name="ChapterContainer">
                                             <Border.ContextMenu>
                                                 <ContextMenu>
                                                     <MenuItem Header="Rename" Click="RenameChapter_Click">

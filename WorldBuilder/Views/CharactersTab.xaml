@@ -74,7 +74,7 @@
                             <!-- Character/Folder Tree -->
                             <StackPanel x:Name="CharacterTreePanel" Margin="12,12,12,12">
                                 <!-- Root Level Characters -->
-                                <ItemsControl x:Name="CharacterListBox" AllowDrop="True" Drop="RootLevel_Drop" DragOver="RootLevel_DragOver">
+                                <ItemsControl x:Name="CharacterListBox">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Border Background="Transparent"
@@ -83,8 +83,6 @@
                                             CornerRadius="4"
                                             x:Name="CharacterContainer"
                                             MouseLeftButtonUp="CharacterItem_Click"
-                                            MouseLeftButtonDown="CharacterItem_MouseLeftButtonDown"
-                                            MouseMove="CharacterItem_MouseMove"
                                             Tag="{Binding}"
                                             Cursor="Hand">
                                             <Grid>
@@ -142,11 +140,6 @@
                                                     CornerRadius="4"
                                                     x:Name="FolderContainer"
                                                     MouseLeftButtonUp="FolderItem_Click"
-                                                    MouseLeftButtonDown="FolderItem_MouseLeftButtonDown"
-                                                    MouseMove="FolderItem_MouseMove"
-                                                    DragOver="FolderItem_DragOver"
-                                                    DragLeave="FolderItem_DragLeave"
-                                                    Drop="FolderItem_Drop"
                                                     Tag="{Binding}"
                                                     Cursor="Hand">
                                                     <Grid>
@@ -209,11 +202,6 @@
                                                                         CornerRadius="4"
                                                                         x:Name="SubfolderContainer"
                                                                         MouseLeftButtonUp="FolderItem_Click"
-                                                                        MouseLeftButtonDown="FolderItem_MouseLeftButtonDown"
-                                                                        MouseMove="FolderItem_MouseMove"
-                                                                        DragOver="FolderItem_DragOver"
-                                                                        DragLeave="FolderItem_DragLeave"
-                                                                        Drop="FolderItem_Drop"
                                                                         Tag="{Binding}"
                                                                         Cursor="Hand">
                                                                         <Grid>
@@ -285,8 +273,6 @@
                                                                     CornerRadius="4"
                                                                     x:Name="FolderCharacterContainer"
                                                                     MouseLeftButtonUp="CharacterItem_Click"
-                                                                    MouseLeftButtonDown="CharacterItem_MouseLeftButtonDown"
-                                                                    MouseMove="CharacterItem_MouseMove"
                                                                     Tag="{Binding}"
                                                                     Cursor="Hand">
                                                                     <Grid>
