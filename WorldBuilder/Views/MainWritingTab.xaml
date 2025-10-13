@@ -80,52 +80,73 @@
                             </Grid>
                         </Border>
 
-                        <!-- Flat Search Box -->
-                        <Border Grid.Row="1" 
-                            Margin="16,16,16,12"
-                            Background="{StaticResource Color.Gray.100}"
-                            BorderBrush="{StaticResource Color.Gray.200}"
-                            BorderThickness="1"
-                            CornerRadius="4">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                
-                                <materialDesign:PackIcon Grid.Column="0"
-                                                    Kind="Magnify"
-                                                    Width="18" Height="18"
-                                                    Foreground="{StaticResource Color.Gray.600}"
-                                                    VerticalAlignment="Center"
-                                                    Margin="10,0,0,0"/>
-                                
-                                <TextBox x:Name="SearchTextBox"
-                                        Grid.Column="1"
-                                        materialDesign:HintAssist.Hint="Search chapters..."
-                                        materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
-                                        BorderThickness="0"
-                                        Background="Transparent"
-                                        Padding="10,8"
-                                        FontSize="13"
-                                        VerticalAlignment="Center"
-                                        TextChanged="SearchTextBox_TextChanged"/>
-                                
-                                <Button Grid.Column="2"
-                                    x:Name="ClearSearchButton"
-                                    Style="{StaticResource MaterialDesignFlatButton}"
-                                    Width="32" Height="32"
-                                    Padding="0"
-                                    Margin="0,0,4,0"
-                                    Click="ClearSearch_Click"
-                                    Visibility="Collapsed">
-                                    <materialDesign:PackIcon Kind="Close" 
-                                                            Width="16" Height="16"
-                                                            Foreground="{StaticResource Color.Gray.600}"/>
-                                </Button>
-                            </Grid>
-                        </Border>
+                        <!-- Flat Search Box and Sort Button -->
+                        <Grid Grid.Row="1" Margin="16,16,16,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <!-- Search Box -->
+                            <Border Grid.Column="0"
+                                Margin="0,0,8,0"
+                                Background="{StaticResource Color.Gray.100}"
+                                BorderBrush="{StaticResource Color.Gray.200}"
+                                BorderThickness="1"
+                                CornerRadius="4">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <materialDesign:PackIcon Grid.Column="0"
+                                                        Kind="Magnify"
+                                                        Width="18" Height="18"
+                                                        Foreground="{StaticResource Color.Gray.600}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="10,0,0,0"/>
+                                    
+                                    <TextBox x:Name="SearchTextBox"
+                                            Grid.Column="1"
+                                            materialDesign:HintAssist.Hint="Search chapters..."
+                                            materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                                            BorderThickness="0"
+                                            Background="Transparent"
+                                            Padding="10,8"
+                                            FontSize="13"
+                                            VerticalAlignment="Center"
+                                            TextChanged="SearchTextBox_TextChanged"/>
+                                    
+                                    <Button Grid.Column="2"
+                                        x:Name="ClearSearchButton"
+                                        Style="{StaticResource MaterialDesignFlatButton}"
+                                        Width="32" Height="32"
+                                        Padding="0"
+                                        Margin="0,0,4,0"
+                                        Click="ClearSearch_Click"
+                                        Visibility="Collapsed">
+                                        <materialDesign:PackIcon Kind="Close" 
+                                                                Width="16" Height="16"
+                                                                Foreground="{StaticResource Color.Gray.600}"/>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                            
+                            <!-- Sort Button -->
+                            <Button Grid.Column="1"
+                                x:Name="SortButton"
+                                Style="{StaticResource MaterialDesignFlatButton}"
+                                Width="40" Height="40"
+                                Padding="0"
+                                ToolTip="Sort Structure"
+                                Click="SortButton_Click">
+                                <materialDesign:PackIcon Kind="Sort" 
+                                                        Width="20" Height="20"
+                                                        Foreground="{StaticResource Color.Gray.600}"/>
+                            </Button>
+                        </Grid>
 
                         <!-- TreeView with ScrollViewer -->
                         <ScrollViewer Grid.Row="2" 

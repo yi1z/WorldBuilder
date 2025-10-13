@@ -701,6 +701,107 @@ public partial class MainWritingTab : UserControl
 
     #endregion
 
+    #region Sort Functionality
+
+    private void SortButton_Click(object sender, RoutedEventArgs e)
+    {
+        var contextMenu = new ContextMenu();
+        
+        // Volume sort options
+        var volumeHeader = new MenuItem { Header = "Sort Volumes", IsEnabled = false };
+        contextMenu.Items.Add(volumeHeader);
+        
+        var sortVolumesByName = new MenuItem 
+        { 
+            Header = "Sort Volumes by Name (A-Z)"
+        };
+        sortVolumesByName.Click += (s, args) => SortVolumesByName();
+        contextMenu.Items.Add(sortVolumesByName);
+        
+        var sortVolumesByNameDesc = new MenuItem 
+        { 
+            Header = "Sort Volumes by Name (Z-A)"
+        };
+        sortVolumesByNameDesc.Click += (s, args) => SortVolumesByNameDescending();
+        contextMenu.Items.Add(sortVolumesByNameDesc);
+        
+        contextMenu.Items.Add(new Separator());
+        
+        // Chapter sort options
+        var chapterHeader = new MenuItem { Header = "Sort Chapters", IsEnabled = false };
+        contextMenu.Items.Add(chapterHeader);
+        
+        var sortChaptersByName = new MenuItem 
+        { 
+            Header = "Sort All Chapters by Name (A-Z)"
+        };
+        sortChaptersByName.Click += (s, args) => SortAllChaptersByName();
+        contextMenu.Items.Add(sortChaptersByName);
+        
+        var sortChaptersByNameDesc = new MenuItem 
+        { 
+            Header = "Sort All Chapters by Name (Z-A)"
+        };
+        sortChaptersByNameDesc.Click += (s, args) => SortAllChaptersByNameDescending();
+        contextMenu.Items.Add(sortChaptersByNameDesc);
+        
+        contextMenu.PlacementTarget = sender as Button;
+        contextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        contextMenu.IsOpen = true;
+    }
+
+    private void SortVolumesByName()
+    {
+        var sortedVolumes = _volumes.OrderBy(v => v.Title).ToList();
+        _volumes.Clear();
+        foreach (var volume in sortedVolumes)
+        {
+            _volumes.Add(volume);
+        }
+        OnDataChanged();
+    }
+
+    private void SortVolumesByNameDescending()
+    {
+        var sortedVolumes = _volumes.OrderByDescending(v => v.Title).ToList();
+        _volumes.Clear();
+        foreach (var volume in sortedVolumes)
+        {
+            _volumes.Add(volume);
+        }
+        OnDataChanged();
+    }
+
+    private void SortAllChaptersByName()
+    {
+        foreach (var volume in _volumes)
+        {
+            var sortedChapters = volume.Chapters.OrderBy(c => c.Title).ToList();
+            volume.Chapters.Clear();
+            foreach (var chapter in sortedChapters)
+            {
+                volume.Chapters.Add(chapter);
+            }
+        }
+        OnDataChanged();
+    }
+
+    private void SortAllChaptersByNameDescending()
+    {
+        foreach (var volume in _volumes)
+        {
+            var sortedChapters = volume.Chapters.OrderByDescending(c => c.Title).ToList();
+            volume.Chapters.Clear();
+            foreach (var chapter in sortedChapters)
+            {
+                volume.Chapters.Add(chapter);
+            }
+        }
+        OnDataChanged();
+    }
+
+    #endregion
+
     #region Focus Mode
 
     private void FocusMode_Toggled(object sender, RoutedEventArgs e)
@@ -1216,6 +1317,8 @@ public partial class MainWritingTab : UserControl
         }
         catch (Exception ex)
         {
+            Console.WriteLine($"Error during drag and drop: {ex.Message}");
+            Console.WriteLine($"Stack trace: {ex.StackTrace}");
             MessageBox.Show($"Error during drag and drop: {ex.Message}", "Error", 
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
