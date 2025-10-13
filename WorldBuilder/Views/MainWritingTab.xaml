@@ -58,7 +58,11 @@
                             Padding="20,18"
                             Margin="0">
                             <Grid>
-                                <StackPanel>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <StackPanel Grid.Row="0">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="BookOpenPageVariant" 
                                                                 Width="24" Height="24"
@@ -77,6 +81,42 @@
                                             Foreground="{StaticResource Color.Gray.700}"
                                             Margin="0,6,0,0"/>
                                 </StackPanel>
+                                <Button Grid.Row="1"
+                                    x:Name="AddVolumeButton"
+                                    Content="+ Add Volume"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Height="36"
+                                    Margin="0,12,0,0"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Background="{StaticResource Color.Gray.800}"
+                                    Foreground="{StaticResource Color.White}"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    Click="AddVolume_Click">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}"
+                                                            CornerRadius="4"
+                                                            Padding="12,0">
+                                                            <ContentPresenter HorizontalAlignment="Center" 
+                                                                            VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource Color.Gray.700}"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
                             </Grid>
                         </Border>
 

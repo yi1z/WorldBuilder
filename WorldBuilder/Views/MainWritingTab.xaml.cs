@@ -27,6 +27,8 @@ public partial class MainWritingTab : UserControl
     private Point _startPoint;
     private bool _isDragging = false;
     private bool _isDragOperation = false;
+    private ScrollViewer? _sidebarScrollViewer = null;
+    private System.Windows.Threading.DispatcherTimer? _autoScrollTimer = null;
 
     public event EventHandler? DataChanged;
     public event EventHandler? NavigateToTab;
@@ -39,6 +41,16 @@ public partial class MainWritingTab : UserControl
         StructureTreeView.ItemsSource = _volumes;
         UpdateEmptyState();
         UpdateStructureCount();
+        
+        // Find the ScrollViewer in the sidebar
+        _sidebarScrollViewer = FindParent<ScrollViewer>(StructureTreeView);
+        
+        // Initialize auto-scroll timer
+        _autoScrollTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(50)
+        };
+        _autoScrollTimer.Tick += AutoScrollTimer_Tick;
         
         // Wire up navigation bar events
         NavigationBar.SetActiveTab(0); // Main Writing tab
@@ -1316,15 +1328,12 @@ public partial class MainWritingTab : UserControl
             return;
         }
 
+        // Check if we need to auto-scroll
+        CheckAutoScroll(e);
+
         // Determine drop position
         var position = e.GetPosition(targetItem);
         var dropPosition = GetDropPosition(targetItem, position);
-        
-        // Special handling for volume-to-volume drags: always show indicator on top
-        if (_draggedItem is Volume && targetDataContext is Volume)
-        {
-            dropPosition = DropPosition.Top;
-        }
         
         // Show appropriate drop indicator
         ShowDropIndicator(targetItem, dropPosition);
@@ -1347,12 +1356,19 @@ public partial class MainWritingTab : UserControl
         {
             // Clear all drop indicators
             ClearAllDropIndicators();
+            
+            // Stop auto-scrolling
+            if (_autoScrollTimer != null)
+            {
+                _autoScrollTimer.Stop();
+            }
 
             // Handle different drop scenarios
             if (_draggedItem is Volume draggedVolume && targetDataContext is Volume targetVolume)
             {
-                // Moving volume to new position - always insert above
-                HandleVolumeReorder(draggedVolume, targetVolume, targetItem, e, DropPosition.Top);
+                // Moving volume to new position - use actual drop position
+                var dropPosition = GetDropPosition(targetItem, e.GetPosition(targetItem));
+                HandleVolumeReorder(draggedVolume, targetVolume, targetItem, e, dropPosition);
             }
             else if (_draggedItem is Chapter draggedChapter && targetDataContext is Chapter targetChapter)
             {
@@ -1389,6 +1405,12 @@ public partial class MainWritingTab : UserControl
         if (sender is TreeViewItem item)
         {
             HideDropIndicator(item);
+        }
+        
+        // Stop auto-scrolling when leaving the item
+        if (_autoScrollTimer != null)
+        {
+            _autoScrollTimer.Stop();
         }
     }
     
@@ -1614,6 +1636,64 @@ public partial class MainWritingTab : UserControl
 
         // Expand target volume to show the moved chapter
         ExpandTreeViewItem(targetVolume);
+    }
+
+    private void CheckAutoScroll(System.Windows.DragEventArgs e)
+    {
+        if (_sidebarScrollViewer == null || _autoScrollTimer == null)
+            return;
+
+        var scrollViewerBounds = new Rect(0, 0, _sidebarScrollViewer.ActualWidth, _sidebarScrollViewer.ActualHeight);
+        var mousePos = e.GetPosition(_sidebarScrollViewer);
+        
+        const double scrollZone = 30; // Distance from edge to trigger auto-scroll
+
+        bool shouldScroll = false;
+
+        // Check if mouse is near top edge
+        if (mousePos.Y < scrollZone && _sidebarScrollViewer.VerticalOffset > 0)
+        {
+            shouldScroll = true;
+        }
+        // Check if mouse is near bottom edge
+        else if (mousePos.Y > scrollViewerBounds.Height - scrollZone && 
+                 _sidebarScrollViewer.VerticalOffset < _sidebarScrollViewer.ScrollableHeight)
+        {
+            shouldScroll = true;
+        }
+
+        if (shouldScroll)
+        {
+            if (!_autoScrollTimer.IsEnabled)
+            {
+                _autoScrollTimer.Start();
+            }
+        }
+        else
+        {
+            _autoScrollTimer.Stop();
+        }
+    }
+
+    private void AutoScrollTimer_Tick(object? sender, EventArgs e)
+    {
+        if (_sidebarScrollViewer == null)
+            return;
+
+        var mousePos = System.Windows.Input.Mouse.GetPosition(_sidebarScrollViewer);
+        const double scrollSpeed = 5;
+
+        // Scroll up if near top
+        if (mousePos.Y < 30 && _sidebarScrollViewer.VerticalOffset > 0)
+        {
+            _sidebarScrollViewer.ScrollToVerticalOffset(_sidebarScrollViewer.VerticalOffset - scrollSpeed);
+        }
+        // Scroll down if near bottom
+        else if (mousePos.Y > _sidebarScrollViewer.ActualHeight - 30 && 
+                 _sidebarScrollViewer.VerticalOffset < _sidebarScrollViewer.ScrollableHeight)
+        {
+            _sidebarScrollViewer.ScrollToVerticalOffset(_sidebarScrollViewer.VerticalOffset + scrollSpeed);
+        }
     }
 
     #endregion
