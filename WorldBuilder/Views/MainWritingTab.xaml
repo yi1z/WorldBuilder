@@ -164,43 +164,46 @@
                                                             <RowDefinition/>
                                                         </Grid.RowDefinitions>
                                                         
-                                                        <!-- Drop Indicator (Top) -->
+                                                        <!-- Drop Indicator (Above) - Outside the item -->
                                                         <Border x:Name="TopDropIndicator"
                                                             Grid.Row="0"
                                                             Height="3"
-                                                            Background="{StaticResource Color.Gray.800}"
-                                                            Margin="0,-1,0,0"
+                                                            Background="#FF2196F3"
+                                                            Margin="0,-3,0,0"
                                                             HorizontalAlignment="Stretch"
                                                             Visibility="Collapsed"
-                                                            Opacity="0"/>
+                                                            Opacity="0"
+                                                            Panel.ZIndex="1000"/>
                                                         
-                                                        <!-- Header - Full Width -->
+                                                        <!-- Header - Full Width with drag feedback -->
                                                         <Border Name="Bd"
                                                             Grid.Row="0"
                                                             Background="{TemplateBinding Background}"
                                                             BorderBrush="{TemplateBinding BorderBrush}"
                                                             BorderThickness="{TemplateBinding BorderThickness}"
-                                                            Padding="0">
+                                                            Padding="0"
+                                                            Opacity="1">
                                                             <ContentPresenter Name="PART_Header"
                                                                             ContentSource="Header"
                                                                             HorizontalAlignment="Stretch"/>
                                                         </Border>
                                                         
-                                                        <!-- Drop Indicator (Bottom) -->
-                                                        <Border x:Name="BottomDropIndicator"
-                                                            Grid.Row="0"
-                                                            Height="3"
-                                                            Background="{StaticResource Color.Gray.800}"
-                                                            Margin="0,0,0,-1"
-                                                            HorizontalAlignment="Stretch"
-                                                            Visibility="Collapsed"
-                                                            Opacity="0"
-                                                            VerticalAlignment="Bottom"/>
-                                                        
                                                         <!-- Children -->
                                                         <ItemsPresenter Name="ItemsHost"
                                                                     Grid.Row="1"
                                                                     Margin="20,0,0,0"/>
+                                                        
+                                                        <!-- Drop Indicator (Below) - Outside the item -->
+                                                        <Border x:Name="BottomDropIndicator"
+                                                            Grid.Row="0"
+                                                            Height="3"
+                                                            Background="#FF2196F3"
+                                                            Margin="0,0,0,-3"
+                                                            HorizontalAlignment="Stretch"
+                                                            Visibility="Collapsed"
+                                                            Opacity="0"
+                                                            VerticalAlignment="Bottom"
+                                                            Panel.ZIndex="1000"/>
                                                     </Grid>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsExpanded" Value="False">

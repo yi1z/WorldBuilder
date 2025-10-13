@@ -25,6 +25,7 @@ public partial class MainWritingTab : UserControl
     private TreeViewItem? _draggedTreeViewItem = null;
     private Point _startPoint;
     private bool _isDragging = false;
+    private bool _isDragOperation = false;
 
     public event EventHandler? DataChanged;
     public event EventHandler? NavigateToTab;
@@ -1099,7 +1100,7 @@ public partial class MainWritingTab : UserControl
             _isDragging = true;
         }
 
-        if (_isDragging && _draggedItem == null)
+        if (_isDragging && _draggedItem == null && !_isDragOperation)
         {
             var currentPosition = e.GetPosition(null);
             var diff = _startPoint - currentPosition;
@@ -1111,18 +1112,30 @@ public partial class MainWritingTab : UserControl
                 {
                     _draggedItem = treeViewItem.DataContext;
                     _draggedTreeViewItem = treeViewItem;
+                    _isDragOperation = true;
                     
-                    // Set cursor based on item type
-                    var cursor = _draggedItem is Volume 
-                        ? System.Windows.Input.Cursors.SizeAll 
-                        : System.Windows.Input.Cursors.Hand;
+                    // Add visual feedback to dragged item
+                    var border = treeViewItem.Template?.FindName("Bd", treeViewItem) as Border;
+                    if (border != null)
+                    {
+                        var opacityAnim = new DoubleAnimation(0.5, TimeSpan.FromMilliseconds(200));
+                        border.BeginAnimation(UIElement.OpacityProperty, opacityAnim);
+                    }
                     
                     DragDrop.DoDragDrop(treeViewItem, _draggedItem, DragDropEffects.Move);
+                    
+                    // Reset visual feedback
+                    if (border != null)
+                    {
+                        var opacityAnim = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(200));
+                        border.BeginAnimation(UIElement.OpacityProperty, opacityAnim);
+                    }
                     
                     // Reset state
                     _draggedItem = null;
                     _draggedTreeViewItem = null;
                     _isDragging = false;
+                    _isDragOperation = false;
                     
                     // Clear all drop indicators
                     ClearAllDropIndicators();
@@ -1241,13 +1254,11 @@ public partial class MainWritingTab : UserControl
         var itemHeight = item.ActualHeight;
         var relativeY = position.Y;
 
-        // Determine if we're in the top or bottom third
-        if (relativeY < itemHeight / 3)
+        // Determine if we're in the top or bottom half
+        if (relativeY < itemHeight / 2)
             return DropPosition.Top;
-        else if (relativeY > itemHeight * 2 / 3)
-            return DropPosition.Bottom;
         else
-            return DropPosition.Inside;
+            return DropPosition.Bottom;
     }
 
     private void ShowDropIndicator(TreeViewItem item, DropPosition position)
@@ -1263,8 +1274,7 @@ public partial class MainWritingTab : UserControl
             if (topIndicator != null)
             {
                 topIndicator.Visibility = Visibility.Visible;
-                var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150));
-                topIndicator.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+                topIndicator.Opacity = 1.0;
             }
         }
         else if (position == DropPosition.Bottom)
@@ -1273,8 +1283,7 @@ public partial class MainWritingTab : UserControl
             if (bottomIndicator != null)
             {
                 bottomIndicator.Visibility = Visibility.Visible;
-                var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150));
-                bottomIndicator.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+                bottomIndicator.Opacity = 1.0;
             }
         }
     }
@@ -1354,7 +1363,13 @@ public partial class MainWritingTab : UserControl
         var targetParentVolume = FindParentVolume(targetChapter);
 
         if (parentVolume == null || targetParentVolume == null) return;
-        if (parentVolume != targetParentVolume) return; // Different volumes, handle separately
+        
+        // If different volumes, this should be handled by HandleChapterToVolume
+        if (parentVolume != targetParentVolume) 
+        {
+            HandleChapterToVolume(draggedChapter, targetParentVolume, targetItem, e);
+            return;
+        }
 
         var draggedIndex = parentVolume.Chapters.IndexOf(draggedChapter);
         var targetIndex = parentVolume.Chapters.IndexOf(targetChapter);
@@ -1386,22 +1401,14 @@ public partial class MainWritingTab : UserControl
         var sourceVolume = FindParentVolume(draggedChapter);
         if (sourceVolume == null) return;
 
+        // Don't move if it's the same volume
+        if (sourceVolume == targetVolume) return;
+
         // Remove from source volume
         sourceVolume.Chapters.Remove(draggedChapter);
 
-        // Add to target volume
-        var position = GetDropPosition(targetItem, e.GetPosition(targetItem));
-        
-        if (position == DropPosition.Bottom && targetVolume.Chapters.Count > 0)
-        {
-            // Insert at the end
-            targetVolume.Chapters.Add(draggedChapter);
-        }
-        else
-        {
-            // Insert at the beginning
-            targetVolume.Chapters.Insert(0, draggedChapter);
-        }
+        // Add to target volume at the end
+        targetVolume.Chapters.Add(draggedChapter);
 
         // Expand target volume to show the moved chapter
         ExpandTreeViewItem(targetVolume);
