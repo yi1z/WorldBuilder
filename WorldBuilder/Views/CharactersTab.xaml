@@ -4,8 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:views="clr-namespace:WorldBuilder.Views"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="1000">
+             d:DesignHeight="600" d:DesignWidth="1000"
+             Background="{StaticResource Color.Gray.50}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -18,68 +20,572 @@
         
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="300" MinWidth="200" MaxWidth="500"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-        <!-- Character List -->
-        <Grid Grid.Column="0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+            <!-- Character List Sidebar -->
+            <Grid Grid.Column="0">
+                <Border
+                    Background="{StaticResource Color.White}"
+                    BorderBrush="{StaticResource Color.Gray.200}"
+                    BorderThickness="0,0,1,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-            <TextBlock Grid.Row="0" Text="Characters:" 
-                       FontSize="16" FontWeight="Bold" Margin="10"/>
+                        <!-- Header -->
+                        <Border Grid.Row="0" 
+                            Background="{StaticResource Color.Gray.100}"
+                            Padding="20,18">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="AccountMultiple" 
+                                                            Width="24" Height="24"
+                                                            Foreground="{StaticResource Color.Gray.700}"
+                                                            VerticalAlignment="Center"
+                                                            Margin="0,0,10,0"/>
+                                    <TextBlock Text="Characters" 
+                                            FontSize="18" 
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource Color.Gray.700}"
+                                            VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock x:Name="CharacterCountText"
+                                        Text="0 characters"
+                                        FontSize="12"
+                                        Foreground="{StaticResource Color.Gray.700}"
+                                        Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
 
-            <ListBox x:Name="CharacterListBox" Grid.Row="1" 
-                     Margin="10,0,10,10"
-                     SelectionChanged="CharacterListBox_SelectionChanged"
-                     DisplayMemberPath="Name"/>
+                        <!-- Character List -->
+                        <ScrollViewer Grid.Row="1" 
+                                    VerticalScrollBarVisibility="Auto"
+                                    Margin="0">
+                            <ScrollViewer.Resources>
+                                <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+                            </ScrollViewer.Resources>
+                            
+                            <!-- Character/Folder Tree -->
+                            <StackPanel x:Name="CharacterTreePanel" Margin="12,12,12,12">
+                                <!-- Root Level Characters -->
+                                <ItemsControl x:Name="CharacterListBox" AllowDrop="True" Drop="RootLevel_Drop" DragOver="RootLevel_DragOver">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="Transparent"
+                                            Padding="8,8"
+                                            Margin="0,2"
+                                            CornerRadius="4"
+                                            x:Name="CharacterContainer"
+                                            MouseLeftButtonUp="CharacterItem_Click"
+                                            MouseLeftButtonDown="CharacterItem_MouseLeftButtonDown"
+                                            MouseMove="CharacterItem_MouseMove"
+                                            Tag="{Binding}"
+                                            Cursor="Hand">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                
+                                                <materialDesign:PackIcon Grid.Column="0"
+                                                                        Kind="Account" 
+                                                                        Width="20" Height="20"
+                                                                        Foreground="{StaticResource Color.Gray.600}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,0,12,0"/>
+                                                
+                                                <TextBlock Grid.Column="1"
+                                                        Text="{Binding Name}" 
+                                                        FontSize="14"
+                                                        Foreground="{StaticResource Color.Gray.900}"
+                                                        VerticalAlignment="Center"
+                                                        FontWeight="Medium"
+                                                        Margin="0,0,8,0"/>
+                                                
+                                                <Button Grid.Column="2"
+                                                        Style="{StaticResource MaterialDesignFlatButton}"
+                                                        ToolTip="Delete Character"
+                                                        Width="32" Height="32"
+                                                        Padding="0"
+                                                        Click="DeleteCharacter_Click"
+                                                        Tag="{Binding}"
+                                                        Visibility="Collapsed"
+                                                        x:Name="DeleteButton">
+                                                    <materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18"/>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <Trigger SourceName="CharacterContainer" Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="CharacterContainer" Property="Background" Value="{StaticResource Color.Gray.100}"/>
+                                                </Trigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                
+                                <!-- Root Level Folders -->
+                                <ItemsControl x:Name="FolderListBox">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,2">
+                                                <!-- Folder Header -->
+                                                <Border Background="Transparent"
+                                                    Padding="8,8"
+                                                    CornerRadius="4"
+                                                    x:Name="FolderContainer"
+                                                    MouseLeftButtonUp="FolderItem_Click"
+                                                    MouseLeftButtonDown="FolderItem_MouseLeftButtonDown"
+                                                    MouseMove="FolderItem_MouseMove"
+                                                    DragOver="FolderItem_DragOver"
+                                                    DragLeave="FolderItem_DragLeave"
+                                                    Drop="FolderItem_Drop"
+                                                    Tag="{Binding}"
+                                                    Cursor="Hand">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        
+                                                        <materialDesign:PackIcon Grid.Column="0"
+                                                                                x:Name="FolderIcon"
+                                                                                Kind="FolderOutline" 
+                                                                                Width="20" Height="20"
+                                                                                Foreground="{StaticResource Color.Gray.600}"
+                                                                                VerticalAlignment="Center"
+                                                                                Margin="0,0,12,0"/>
+                                                        
+                                                        <TextBlock Grid.Column="1"
+                                                                Text="{Binding Name}" 
+                                                                FontSize="14"
+                                                                Foreground="{StaticResource Color.Gray.900}"
+                                                                VerticalAlignment="Center"
+                                                                FontWeight="Medium"
+                                                                Margin="0,0,8,0"/>
+                                                        
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                            <Button Style="{StaticResource MaterialDesignFlatButton}"
+                                                                    ToolTip="Add Subfolder"
+                                                                    Width="32" Height="32"
+                                                                    Padding="0"
+                                                                    Click="AddSubfolder_Click"
+                                                                    Tag="{Binding}"
+                                                                    Visibility="Collapsed"
+                                                                    x:Name="AddFolderButton">
+                                                                <materialDesign:PackIcon Kind="FolderPlus" Width="18" Height="18"/>
+                                                            </Button>
+                                                            <Button Style="{StaticResource MaterialDesignFlatButton}"
+                                                                    ToolTip="Delete Folder"
+                                                                    Width="32" Height="32"
+                                                                    Padding="0"
+                                                                    Click="DeleteFolder_Click"
+                                                                    Tag="{Binding}"
+                                                                    Visibility="Collapsed"
+                                                                    x:Name="DeleteFolderButton">
+                                                                <materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18"/>
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                
+                                                <!-- Folder Content (Characters and Subfolders) -->
+                                                <StackPanel Margin="20,4,0,0" x:Name="FolderContent" Visibility="Collapsed">
+                                                    <!-- Subfolders -->
+                                                    <ItemsControl ItemsSource="{Binding Subfolders}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <StackPanel Margin="0,2">
+                                                                    <Border Background="Transparent"
+                                                                        Padding="8,8"
+                                                                        CornerRadius="4"
+                                                                        x:Name="SubfolderContainer"
+                                                                        MouseLeftButtonUp="FolderItem_Click"
+                                                                        MouseLeftButtonDown="FolderItem_MouseLeftButtonDown"
+                                                                        MouseMove="FolderItem_MouseMove"
+                                                                        DragOver="FolderItem_DragOver"
+                                                                        DragLeave="FolderItem_DragLeave"
+                                                                        Drop="FolderItem_Drop"
+                                                                        Tag="{Binding}"
+                                                                        Cursor="Hand">
+                                                                        <Grid>
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="*"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                            </Grid.ColumnDefinitions>
+                                                                            
+                                                                            <materialDesign:PackIcon Grid.Column="0"
+                                                                                                    x:Name="SubfolderIcon"
+                                                                                                    Kind="FolderOutline" 
+                                                                                                    Width="20" Height="20"
+                                                                                                    Foreground="{StaticResource Color.Gray.600}"
+                                                                                                    VerticalAlignment="Center"
+                                                                                                    Margin="0,0,12,0"/>
+                                                                            
+                                                                            <TextBlock Grid.Column="1"
+                                                                                    Text="{Binding Name}" 
+                                                                                    FontSize="14"
+                                                                                    Foreground="{StaticResource Color.Gray.900}"
+                                                                                    VerticalAlignment="Center"
+                                                                                    FontWeight="Medium"
+                                                                                    Margin="0,0,8,0"/>
+                                                                            
+                                                                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                                                <Button Style="{StaticResource MaterialDesignFlatButton}"
+                                                                                        ToolTip="Add Subfolder"
+                                                                                        Width="32" Height="32"
+                                                                                        Padding="0"
+                                                                                        Click="AddSubfolder_Click"
+                                                                                        Tag="{Binding}"
+                                                                                        Visibility="Collapsed"
+                                                                                        x:Name="AddSubfolderButton">
+                                                                                    <materialDesign:PackIcon Kind="FolderPlus" Width="18" Height="18"/>
+                                                                                </Button>
+                                                                                <Button Style="{StaticResource MaterialDesignFlatButton}"
+                                                                                        ToolTip="Delete Folder"
+                                                                                        Width="32" Height="32"
+                                                                                        Padding="0"
+                                                                                        Click="DeleteFolder_Click"
+                                                                                        Tag="{Binding}"
+                                                                                        Visibility="Collapsed"
+                                                                                        x:Name="DeleteSubfolderButton">
+                                                                                    <materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18"/>
+                                                                                </Button>
+                                                                            </StackPanel>
+                                                                        </Grid>
+                                                                    </Border>
+                                                                </StackPanel>
+                                                                <DataTemplate.Triggers>
+                                                                    <Trigger SourceName="SubfolderContainer" Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="SubfolderContainer" Property="Background" Value="{StaticResource Color.Gray.100}"/>
+                                                                        <Setter TargetName="AddSubfolderButton" Property="Visibility" Value="Visible"/>
+                                                                        <Setter TargetName="DeleteSubfolderButton" Property="Visibility" Value="Visible"/>
+                                                                    </Trigger>
+                                                                </DataTemplate.Triggers>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    
+                                                    <!-- Characters in Folder -->
+                                                    <ItemsControl ItemsSource="{Binding Characters}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Background="Transparent"
+                                                                    Padding="8,8"
+                                                                    Margin="0,2"
+                                                                    CornerRadius="4"
+                                                                    x:Name="FolderCharacterContainer"
+                                                                    MouseLeftButtonUp="CharacterItem_Click"
+                                                                    MouseLeftButtonDown="CharacterItem_MouseLeftButtonDown"
+                                                                    MouseMove="CharacterItem_MouseMove"
+                                                                    Tag="{Binding}"
+                                                                    Cursor="Hand">
+                                                                    <Grid>
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="Auto"/>
+                                                                            <ColumnDefinition Width="*"/>
+                                                                            <ColumnDefinition Width="Auto"/>
+                                                                        </Grid.ColumnDefinitions>
+                                                                        
+                                                                        <materialDesign:PackIcon Grid.Column="0"
+                                                                                                Kind="Account" 
+                                                                                                Width="20" Height="20"
+                                                                                                Foreground="{StaticResource Color.Gray.600}"
+                                                                                                VerticalAlignment="Center"
+                                                                                                Margin="0,0,12,0"/>
+                                                                        
+                                                                        <TextBlock Grid.Column="1"
+                                                                                Text="{Binding Name}" 
+                                                                                FontSize="14"
+                                                                                Foreground="{StaticResource Color.Gray.900}"
+                                                                                VerticalAlignment="Center"
+                                                                                FontWeight="Medium"
+                                                                                Margin="0,0,8,0"/>
+                                                                        
+                                                                        <Button Grid.Column="2"
+                                                                                Style="{StaticResource MaterialDesignFlatButton}"
+                                                                                ToolTip="Delete Character"
+                                                                                Width="32" Height="32"
+                                                                                Padding="0"
+                                                                                Click="DeleteCharacter_Click"
+                                                                                Tag="{Binding}"
+                                                                                Visibility="Collapsed"
+                                                                                x:Name="FolderDeleteButton">
+                                                                            <materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18"/>
+                                                                        </Button>
+                                                                    </Grid>
+                                                                </Border>
+                                                                <DataTemplate.Triggers>
+                                                                    <Trigger SourceName="FolderCharacterContainer" Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="FolderCharacterContainer" Property="Background" Value="{StaticResource Color.Gray.100}"/>
+                                            </Trigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <DataTemplate.Triggers>
+                                                <Trigger SourceName="FolderContainer" Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="FolderContainer" Property="Background" Value="{StaticResource Color.Gray.100}"/>
+                                                    <Setter TargetName="AddFolderButton" Property="Visibility" Value="Visible"/>
+                                                    <Setter TargetName="DeleteFolderButton" Property="Visibility" Value="Visible"/>
+                                                </Trigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
 
-            <StackPanel Grid.Row="2" Orientation="Horizontal" 
-                        HorizontalAlignment="Center" Margin="10">
-                <Button Content="Add" Width="80" Height="30" 
-                        Margin="5" Click="AddCharacter_Click"/>
-                <Button Content="Delete" Width="80" Height="30" 
-                        Margin="5" Click="DeleteCharacter_Click"/>
-            </StackPanel>
-        </Grid>
-
-        <!-- Character Details -->
-        <Grid Grid.Column="1" Margin="10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <TextBlock Grid.Row="0" Text="Character Details:" 
-                       FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
-
-            <TextBlock Grid.Row="1" Text="Name:" Margin="0,5"/>
-            <TextBox x:Name="CharacterNameTextBox" Grid.Row="2" 
-                     Margin="0,5" Height="30" FontSize="14"
-                     TextChanged="CharacterName_TextChanged"/>
-
-            <Grid Grid.Row="3" Margin="0,10,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <TextBlock Grid.Row="0" Text="Description:" Margin="0,5"/>
-                <TextBox x:Name="CharacterDescriptionTextBox" Grid.Row="1" 
-                         Margin="0,5" 
-                         AcceptsReturn="True" 
-                         TextWrapping="Wrap"
-                         VerticalScrollBarVisibility="Auto"
-                         FontSize="14"
-                         TextChanged="CharacterDescription_TextChanged"/>
+                        <!-- Add Buttons -->
+                        <Border Grid.Row="2"
+                            Background="{StaticResource Color.White}"
+                            BorderBrush="{StaticResource Color.Gray.200}"
+                            BorderThickness="0,1,0,0"
+                            Padding="16,12">
+                            <StackPanel>
+                            <Button Style="{StaticResource MaterialDesignFlatButton}"
+                                    ToolTip="Add Character"
+                                    Height="40"
+                                    Padding="16,0"
+                                    Click="AddCharacter_Click"
+                                        HorizontalAlignment="Stretch"
+                                        Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="Plus" Width="20" Height="20" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Add Character" FontSize="14" FontWeight="Medium"/>
+                                </StackPanel>
+                            </Button>
+                                <Button Style="{StaticResource MaterialDesignFlatButton}"
+                                        ToolTip="Add Folder"
+                                        Height="40"
+                                        Padding="16,0"
+                                        Click="AddFolder_Click"
+                                        HorizontalAlignment="Stretch">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <materialDesign:PackIcon Kind="FolderPlus" Width="20" Height="20" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Add Folder" FontSize="14" FontWeight="Medium"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
             </Grid>
-        </Grid>
+
+            <!-- GridSplitter -->
+            <GridSplitter Grid.Column="1"
+                         Width="5"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Stretch"
+                         ShowsPreview="False"
+                         Background="{StaticResource Color.White}"
+                         Cursor="SizeWE">
+                <GridSplitter.Style>
+                    <Style TargetType="GridSplitter">
+                        <Setter Property="Background" Value="{StaticResource Color.White}"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource Color.Gray.200}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </GridSplitter.Style>
+            </GridSplitter>
+
+            <!-- Character Details Form -->
+            <Grid Grid.Column="2">
+                <Border Background="{StaticResource Color.White}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+                        </ScrollViewer.Resources>
+                        <Grid Margin="40,40,40,40">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Header -->
+                            <StackPanel Grid.Row="0" Margin="0,0,0,32">
+                                <TextBlock Text="Character Details" 
+                                           FontSize="24" 
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource Color.Gray.900}"/>
+                                <TextBlock Text="Create and manage your character profiles"
+                                           FontSize="14"
+                                           Foreground="{StaticResource Color.Gray.600}"
+                                           Margin="0,8,0,0"/>
+                            </StackPanel>
+
+                            <!-- Name -->
+                            <StackPanel Grid.Row="1" Margin="0,0,0,24">
+                                <TextBlock Text="Name *" 
+                                           FontWeight="SemiBold" 
+                                           FontSize="13"
+                                           Foreground="{StaticResource Color.Gray.700}"
+                                           Margin="0,0,0,8"/>
+                                <TextBox x:Name="CharacterNameTextBox" 
+                                         Height="42" 
+                                         FontSize="14"
+                                         Padding="12,10"
+                                         BorderBrush="{StaticResource Color.Gray.300}"
+                                         BorderThickness="1"
+                                         TextChanged="CharacterName_TextChanged"/>
+                            </StackPanel>
+
+                            <!-- Template Selector -->
+                            <Grid Grid.Row="2" Margin="0,0,0,24">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Character Template" 
+                                               FontWeight="SemiBold" 
+                                               FontSize="13"
+                                               Foreground="{StaticResource Color.Gray.700}"
+                                               Margin="0,0,0,8"/>
+                                    <ComboBox x:Name="TemplateComboBox"
+                                              Height="42"
+                                              FontSize="14"
+                                              Padding="12,10"
+                                              BorderBrush="{StaticResource Color.Gray.300}"
+                                              BorderThickness="1">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" 
+                                                               FontSize="14"
+                                                               FontWeight="Medium"/>
+                                                    <TextBlock Text="{Binding Description}" 
+                                                               FontSize="12"
+                                                               Foreground="{StaticResource Color.Gray.600}"
+                                                               Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                                
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource MaterialDesignFlatButton}"
+                                        ToolTip="Apply Template"
+                                        Height="42"
+                                        Padding="16,0"
+                                        Margin="12,24,0,0"
+                                        Click="ApplyTemplate_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="FileRefresh" Width="18" Height="18" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Apply" FontSize="13" FontWeight="Medium"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <!-- Entries Header -->
+                            <Grid Grid.Row="3" Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="Character Entries" 
+                                           FontWeight="SemiBold" 
+                                           FontSize="16"
+                                           Foreground="{StaticResource Color.Gray.900}"
+                                           VerticalAlignment="Center"/>
+                                <Button Grid.Column="1"
+                                        Style="{StaticResource MaterialDesignFlatButton}"
+                                        ToolTip="Add Entry"
+                                        Height="36"
+                                        Padding="12,0"
+                                        Click="AddEntry_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Plus" Width="18" Height="18" Margin="0,0,6,0"/>
+                                        <TextBlock Text="Add Entry" FontSize="13" FontWeight="Medium"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <!-- Entries List -->
+                            <ItemsControl Grid.Row="4" 
+                                         x:Name="EntriesListBox"
+                                         Margin="0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource Color.Gray.50}"
+                                                BorderBrush="{StaticResource Color.Gray.200}"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                Padding="16"
+                                                Margin="0,0,0,12">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                
+                                                <Grid Grid.Row="0" Margin="0,0,0,12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    
+                                                    <TextBox Grid.Column="0"
+                                                             Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}"
+                                                             Height="36"
+                                                             FontSize="13"
+                                                             Padding="10,8"
+                                                             BorderBrush="{StaticResource Color.Gray.300}"
+                                                             BorderThickness="1"
+                                                             materialDesign:HintAssist.Hint="Entry Label"
+                                                             Margin="0,0,8,0"/>
+                                                    
+                                                    <Button Grid.Column="1"
+                                                            Style="{StaticResource MaterialDesignFlatButton}"
+                                                            ToolTip="Delete Entry"
+                                                            Width="36" Height="36"
+                                                            Padding="0"
+                                                            Click="DeleteEntry_Click"
+                                                            Tag="{Binding}">
+                                                        <materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18"/>
+                                                    </Button>
+                                                </Grid>
+                                                
+                                                <TextBox Grid.Row="1"
+                                                         Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                                         Height="100"
+                                                         AcceptsReturn="True"
+                                                         TextWrapping="Wrap"
+                                                         VerticalScrollBarVisibility="Auto"
+                                                         FontSize="14"
+                                                         Padding="10,8"
+                                                         BorderBrush="{StaticResource Color.Gray.300}"
+                                                         BorderThickness="1"
+                                                         materialDesign:HintAssist.Hint="Entry Value"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>
