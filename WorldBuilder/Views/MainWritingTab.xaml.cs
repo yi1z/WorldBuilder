@@ -239,24 +239,26 @@ public partial class MainWritingTab : UserControl
             // Store which item was actually clicked for drag operations
             _clickedTreeViewItem = clickedItem;
             _startPoint = e.GetPosition(null);
-            
-            // Only handle volume expansion if we clicked directly on the volume (not a child chapter)
+
+            // Prevent default TreeViewItem expansion behavior on mousedown for volumes
+            // We'll handle expansion on mouseup instead
             if (item.DataContext is Volume && clickedItem == item)
             {
-                // Check if the click is on a button
+                // Check if the click is on a button - if so, don't prevent default
                 if (originalSource != null)
                 {
                     var button = FindParent<Button>(originalSource);
-                    if (button != null)
+                    if (button == null)
                     {
-                        return; // Let the button handle the click
+                        // Prevent the default TreeViewItem expansion toggle
+                        e.Handled = true;
                     }
                 }
-                
-                // Toggle expansion on single click for volumes
-                item.IsExpanded = !item.IsExpanded;
-                item.IsSelected = true;
-                e.Handled = true;
+                else
+                {
+                    // Prevent the default TreeViewItem expansion toggle
+                    e.Handled = true;
+                }
             }
         }
     }
@@ -1416,9 +1418,35 @@ public partial class MainWritingTab : UserControl
     
     private void TreeViewItem_PreviewMouseLeftButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        // Reset clicked item when mouse button is released
-        if (_clickedTreeViewItem != null && !_isDragOperation)
+        if (sender is TreeViewItem item && _clickedTreeViewItem != null && !_isDragOperation)
         {
+            // Find the actual TreeViewItem that was clicked (could be a child)
+            var originalSource = e.OriginalSource as DependencyObject;
+            var clickedItem = (originalSource != null ? FindParent<TreeViewItem>(originalSource) : null) ?? item;
+            
+            // Only handle volume expansion if we clicked directly on the volume (not a child chapter)
+            if (item.DataContext is Volume && clickedItem == item)
+            {
+                // Check if the click is on a button
+                if (originalSource != null)
+                {
+                    var button = FindParent<Button>(originalSource);
+                    if (button != null)
+                    {
+                        // Reset clicked item when mouse button is released
+                        _clickedTreeViewItem = null;
+                        _isDragging = false;
+                        return; // Let the button handle the click
+                    }
+                }
+                
+                // Toggle expansion on mouse up for volumes
+                item.IsExpanded = !item.IsExpanded;
+                item.IsSelected = true;
+                e.Handled = true;
+            }
+            
+            // Reset clicked item when mouse button is released
             _clickedTreeViewItem = null;
             _isDragging = false;
         }
