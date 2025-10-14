@@ -47,24 +47,24 @@
                             Padding="20,18"
                             Margin="0">
                             <StackPanel>
-                                <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Kind="BookOpenPageVariant" 
-                                                            Width="24" Height="24"
-                                                            Foreground="{StaticResource Color.Gray.700}"
-                                                            VerticalAlignment="Center"
-                                                            Margin="0,0,10,0"/>
-                                    <TextBlock Text="Structure" 
-                                            FontSize="18" 
-                                            FontWeight="SemiBold"
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="BookOpenPageVariant" 
+                                                                Width="24" Height="24"
+                                                                Foreground="{StaticResource Color.Gray.700}"
+                                                                VerticalAlignment="Center"
+                                                                Margin="0,0,10,0"/>
+                                        <TextBlock Text="Structure" 
+                                                FontSize="18" 
+                                                FontWeight="SemiBold"
+                                                Foreground="{StaticResource Color.Gray.700}"
+                                                VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="StructureCountText"
+                                            Text="0 volumes • 0 chapters"
+                                            FontSize="12"
                                             Foreground="{StaticResource Color.Gray.700}"
-                                            VerticalAlignment="Center"/>
+                                            Margin="0,6,0,0"/>
                                 </StackPanel>
-                                <TextBlock x:Name="StructureCountText"
-                                        Text="0 volumes • 0 chapters"
-                                        FontSize="12"
-                                        Foreground="{StaticResource Color.Gray.700}"
-                                        Margin="0,6,0,0"/>
-                            </StackPanel>
                         </Border>
 
                         <!-- Search and Sort -->
@@ -89,11 +89,11 @@
                                     </Grid.ColumnDefinitions>
                                     
                                     <materialDesign:PackIcon Grid.Column="0"
-                                                            Kind="Magnify"
-                                                            Width="18" Height="18"
-                                                            Foreground="{StaticResource Color.Gray.600}"
-                                                            VerticalAlignment="Center"
-                                                            Margin="10,0,0,0"/>
+                                                        Kind="Magnify"
+                                                        Width="18" Height="18"
+                                                        Foreground="{StaticResource Color.Gray.600}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="10,0,0,0"/>
                                     
                                     <TextBox x:Name="SearchTextBox"
                                             Grid.Column="1"
@@ -160,7 +160,7 @@
                                 FontWeight="SemiBold"
                                 Background="{StaticResource Color.Gray.800}"
                                 Foreground="{StaticResource Color.White}"
-                                BorderThickness="0"
+                                    BorderThickness="0"
                                 Cursor="Hand"
                                 Click="AddVolume_Click">
                                 <Button.Style>
@@ -173,7 +173,7 @@
                                                         Padding="12,0">
                                                         <ContentPresenter HorizontalAlignment="Center" 
                                                                         VerticalAlignment="Center"/>
-                                                    </Border>
+                                                        </Border>
                                                 </ControlTemplate>
                                             </Setter.Value>
                                         </Setter>
@@ -184,8 +184,8 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Button.Style>
-                            </Button>
-                        </Border>
+                                                </Button>
+                                        </Border>
                     </Grid>
                 </Border>
             </Grid>
@@ -219,7 +219,6 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
@@ -235,12 +234,8 @@
                                             FontFamilyChanged="WritingToolbar_FontFamilyChanged"
                                             FontSizeChanged="WritingToolbar_FontSizeChanged"/>
 
-                        <!-- Statistics Panel -->
-                        <views:StatisticsPanel Grid.Row="1"
-                                             x:Name="StatisticsPanelControl"/>
-
                         <!-- Chapter Editor -->
-                        <views:ChapterEditor Grid.Row="2"
+                        <views:ChapterEditor Grid.Row="1"
                                            x:Name="ChapterEditorControl"
                                            ChapterTitleChanged="ChapterEditor_ChapterTitleChanged"
                                            ChapterContentChanged="ChapterEditor_ChapterContentChanged"

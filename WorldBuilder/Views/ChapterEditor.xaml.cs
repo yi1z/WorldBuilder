@@ -137,6 +137,11 @@ public partial class ChapterEditor : UserControl
         }
     }
 
+    public StatisticsPanel GetStatisticsPanel()
+    {
+        return StatisticsPanelControl;
+    }
+
     public string GetRichTextContent()
     {
         TextRange textRange = new TextRange(

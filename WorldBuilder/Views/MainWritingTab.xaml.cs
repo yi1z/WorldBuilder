@@ -358,9 +358,11 @@ public partial class MainWritingTab : UserControl
 
     private void UpdateStatistics()
     {
+        var statsPanel = ChapterEditorControl.GetStatisticsPanel();
+        
         if (_currentChapter == null)
         {
-            StatisticsPanelControl.UpdateStatistics(0, 0, 0);
+            statsPanel.UpdateStatistics(0, 0, 0);
             return;
         }
 
@@ -369,7 +371,7 @@ public partial class MainWritingTab : UserControl
         
         if (string.IsNullOrWhiteSpace(content))
         {
-            StatisticsPanelControl.UpdateStatistics(0, 0, 0);
+            statsPanel.UpdateStatistics(0, 0, 0);
             return;
         }
         
@@ -393,7 +395,7 @@ public partial class MainWritingTab : UserControl
         
         if (string.IsNullOrWhiteSpace(text))
         {
-            StatisticsPanelControl.UpdateStatistics(0, 0, 0);
+            statsPanel.UpdateStatistics(0, 0, 0);
             return;
         }
         
@@ -405,7 +407,7 @@ public partial class MainWritingTab : UserControl
         
         var readingMinutes = Math.Ceiling(wordCount / 200.0);
         
-        StatisticsPanelControl.UpdateStatistics(wordCount, charCount, readingMinutes);
+        statsPanel.UpdateStatistics(wordCount, charCount, readingMinutes);
     }
 
     private void UpdateStructureCount()
@@ -490,12 +492,14 @@ public partial class MainWritingTab : UserControl
 
     public void UpdateAutoSaveStatus(bool isEnabled)
     {
-        StatisticsPanelControl.UpdateAutoSaveStatus(isEnabled);
+        var statsPanel = ChapterEditorControl.GetStatisticsPanel();
+        statsPanel.UpdateAutoSaveStatus(isEnabled);
     }
 
     public void UpdateLastSaved(DateTime lastSaved)
     {
-        StatisticsPanelControl.UpdateLastSaved(lastSaved);
+        var statsPanel = ChapterEditorControl.GetStatisticsPanel();
+        statsPanel.UpdateLastSaved(lastSaved);
     }
 
     #endregion

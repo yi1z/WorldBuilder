@@ -20,6 +20,7 @@
                   Background="Transparent"
                   BorderThickness="0"
                   Focusable="True"
+                  PreviewMouseWheel="TreeViewControl_PreviewMouseWheel"
                   ScrollViewer.VerticalScrollBarVisibility="Disabled"
                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <TreeView.ItemContainerStyle>

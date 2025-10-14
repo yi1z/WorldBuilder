@@ -39,6 +39,29 @@ public partial class StructureTreeView : UserControl
         TreeViewControl.ItemsSource = _volumes;
     }
 
+    private void TreeViewControl_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (sender is TreeView treeView)
+        {
+            // Find the parent ScrollViewer
+            var scrollViewer = FindParent<ScrollViewer>(treeView);
+            if (scrollViewer != null)
+            {
+                // Forward the scroll event to the ScrollViewer
+                if (e.Delta > 0)
+                {
+                    scrollViewer.LineUp();
+                }
+                else
+                {
+                    scrollViewer.LineDown();
+                }
+                
+                e.Handled = true;
+            }
+        }
+    }
+
     public void ExpandVolume(Volume volume)
     {
         var treeViewItem = FindTreeViewItem(TreeViewControl, volume);
