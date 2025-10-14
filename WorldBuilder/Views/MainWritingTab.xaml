@@ -3,21 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:WorldBuilder.Models"
              xmlns:views="clr-namespace:WorldBuilder.Views"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="1200"
              Background="{StaticResource Color.Gray.50}">
-    
-    <UserControl.Resources>
-        <!-- Fade In Animation -->
-        <Storyboard x:Key="FadeInAnimation">
-            <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                           From="0" To="1" 
-                           Duration="0:0:0.3"/>
-        </Storyboard>
-    </UserControl.Resources>
     
     <Grid>
         <Grid.RowDefinitions>
@@ -36,15 +26,13 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Flat Sidebar -->
+            <!-- Sidebar -->
             <Grid Grid.Column="0">
-                <Border
-                    Background="{StaticResource Color.White}"
+                <Border Background="{StaticResource Color.White}"
                     BorderBrush="{StaticResource Color.Gray.200}"
                     BorderThickness="0,0,1,0"
                     Margin="0"
-                    Padding="0"
-                    >
+                    Padding="0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -53,7 +41,7 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <!-- Flat Header -->
+                        <!-- Header -->
                         <Border Grid.Row="0" 
                             Background="{StaticResource Color.Gray.100}"
                             Padding="20,18"
@@ -79,7 +67,7 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Flat Search Box and Sort Button -->
+                        <!-- Search and Sort -->
                         <Grid Grid.Row="1" Margin="16,16,16,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -101,11 +89,11 @@
                                     </Grid.ColumnDefinitions>
                                     
                                     <materialDesign:PackIcon Grid.Column="0"
-                                                        Kind="Magnify"
-                                                        Width="18" Height="18"
-                                                        Foreground="{StaticResource Color.Gray.600}"
-                                                        VerticalAlignment="Center"
-                                                        Margin="10,0,0,0"/>
+                                                            Kind="Magnify"
+                                                            Width="18" Height="18"
+                                                            Foreground="{StaticResource Color.Gray.600}"
+                                                            VerticalAlignment="Center"
+                                                            Margin="10,0,0,0"/>
                                     
                                     <TextBox x:Name="SearchTextBox"
                                             Grid.Column="1"
@@ -147,270 +135,17 @@
                             </Button>
                         </Grid>
 
-                        <!-- TreeView with ScrollViewer -->
-                        <ScrollViewer Grid.Row="2" 
-                                    VerticalScrollBarVisibility="Auto"
-                                    Margin="0"
-                                    Focusable="False">
-                            <ScrollViewer.Resources>
-                                <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
-                            </ScrollViewer.Resources>
-                            <TreeView x:Name="StructureTreeView"
-                                    Margin="12,0"
-                                    SelectedItemChanged="StructureTreeView_SelectedItemChanged"
-                                    Background="Transparent"
-                                    BorderThickness="0"
-                                    Focusable="True"
-                                    PreviewMouseWheel="StructureTreeView_PreviewMouseWheel"
-                                    ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                <TreeView.ItemContainerStyle>
-                                    <Style TargetType="TreeViewItem">
-                                        <Setter Property="IsExpanded" Value="False"/>
-                                        <Setter Property="Focusable" Value="True"/>
-                                        <EventSetter Event="PreviewMouseLeftButtonDown" Handler="TreeViewItem_PreviewMouseLeftButtonDown"/>
-                                        <EventSetter Event="PreviewMouseLeftButtonUp" Handler="TreeViewItem_PreviewMouseLeftButtonUp"/>
-                                        <EventSetter Event="PreviewMouseMove" Handler="TreeViewItem_PreviewMouseMove"/>
-                                        <EventSetter Event="Drop" Handler="TreeViewItem_Drop"/>
-                                        <EventSetter Event="DragOver" Handler="TreeViewItem_DragOver"/>
-                                        <EventSetter Event="DragLeave" Handler="TreeViewItem_DragLeave"/>
-                                        <EventSetter Event="GiveFeedback" Handler="TreeViewItem_GiveFeedback"/>
-                                        <!-- Custom template to remove default expander and use full width -->
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="TreeViewItem">
-                                                    <Grid>
-                                                        <Grid.RowDefinitions>
-                                                            <RowDefinition Height="Auto"/>
-                                                            <RowDefinition/>
-                                                        </Grid.RowDefinitions>
-                                                        
-                                                        <!-- Drop Indicator (Above) - Outside the item -->
-                                                        <Border x:Name="TopDropIndicator"
-                                                            Grid.Row="0"
-                                                            Height="4"
-                                                            Background="#FF2196F3"
-                                                            Margin="0,-4,0,0"
-                                                            HorizontalAlignment="Stretch"
-                                                            Visibility="Collapsed"
-                                                            Opacity="0"
-                                                            Panel.ZIndex="1000"
-                                                            VerticalAlignment="Top"/>
-                                                        
-                                                        <!-- Header - Full Width with drag feedback -->
-                                                        <Border Name="Bd"
-                                                            Grid.Row="0"
-                                                            Background="{TemplateBinding Background}"
-                                                            BorderBrush="{TemplateBinding BorderBrush}"
-                                                            BorderThickness="{TemplateBinding BorderThickness}"
-                                                            Padding="0"
-                                                            Opacity="1">
-                                                            <ContentPresenter Name="PART_Header"
-                                                                            ContentSource="Header"
-                                                                            HorizontalAlignment="Stretch"/>
-                                                        </Border>
-                                                        
-                                                        <!-- Children -->
-                                                        <ItemsPresenter Name="ItemsHost"
-                                                                    Grid.Row="1"
-                                                                    Margin="20,0,0,0"/>
-                                                        
-                                                        <!-- Drop Indicator (Below) - Outside the item -->
-                                                        <Border x:Name="BottomDropIndicator"
-                                                            Grid.Row="1"
-                                                            Height="4"
-                                                            Background="#FF2196F3"
-                                                            Margin="0,0,0,-4"
-                                                            HorizontalAlignment="Stretch"
-                                                            Visibility="Collapsed"
-                                                            Opacity="0"
-                                                            VerticalAlignment="Bottom"
-                                                            Panel.ZIndex="1000"/>
-                                                    </Grid>
-                                                    <ControlTemplate.Triggers>
-                                                        <Trigger Property="IsExpanded" Value="False">
-                                                            <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed"/>
-                                                        </Trigger>
-                                                        <Trigger Property="IsSelected" Value="True">
-                                                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Color.Gray.100}"/>
-                                                        </Trigger>
-                                                    </ControlTemplate.Triggers>
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </TreeView.ItemContainerStyle>
-                                
-                                <TreeView.Resources>
-                                    <!-- Volume Template with Custom Expand Indicator -->
-                                    <HierarchicalDataTemplate DataType="{x:Type local:Volume}" 
-                                                            ItemsSource="{Binding Chapters}">
-                                        <Border Background="Transparent"
-                                            Padding="0"
-                                            Margin="0,2"
-                                            CornerRadius="4"
-                                            x:Name="VolumeContainer"
-                                            AllowDrop="True">
-                                            <Border.ContextMenu>
-                                                <ContextMenu>
-                                                    <MenuItem Header="Add Chapter" Click="AddChapterToVolume_Click">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="Plus"/>
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                    <Separator/>
-                                                    <MenuItem Header="Rename" Click="RenameVolume_Click">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="Pencil"/>
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                    <MenuItem Header="Delete Volume" Click="DeleteVolume_Click">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="TrashCanOutline"/>
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                </ContextMenu>
-                                            </Border.ContextMenu>
-                                            
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                
-                                                <!-- Custom Expand Indicator -->
-                                                <materialDesign:PackIcon Grid.Column="0"
-                                                                    x:Name="ExpandIcon"
-                                                                    Kind="ChevronRight"
-                                                                    Width="18" Height="18"
-                                                                    Foreground="{StaticResource Color.Gray.700}"
-                                                                    VerticalAlignment="Center"
-                                                                    Margin="8,0,4,0"
-                                                                    RenderTransformOrigin="0.5,0.5">
-                                                    <materialDesign:PackIcon.RenderTransform>
-                                                        <RotateTransform Angle="0"/>
-                                                    </materialDesign:PackIcon.RenderTransform>
-                                                </materialDesign:PackIcon>
-                                                
-                                                <!-- Volume Content -->
-                                                <StackPanel Grid.Column="1" 
-                                                        Orientation="Horizontal"
-                                                        Margin="4,8">
-                                                    <materialDesign:PackIcon Kind="BookMultiple" 
-                                                                            Width="20" Height="20"
-                                                                            Foreground="{StaticResource Color.Gray.700}"
-                                                                            VerticalAlignment="Center"
-                                                                            Margin="0,0,10,0"/>
-                                                    <TextBlock Text="{Binding Title}" 
-                                                            FontSize="14" 
-                                                            FontWeight="SemiBold"
-                                                            Foreground="{StaticResource Color.Gray.900}"
-                                                            VerticalAlignment="Center"/>
-                                                </StackPanel>
-                                                
-                                                <!-- Quick Add Chapter Button -->
-                                                <Button Grid.Column="2"
-                                                    x:Name="QuickAddButton"
-                                                    Style="{StaticResource MaterialDesignFlatButton}"
-                                                    Width="28" Height="28"
-                                                    Padding="0"
-                                                    Margin="0,0,4,0"
-                                                    ToolTip="Add Chapter"
-                                                    Visibility="Collapsed"
-                                                    Click="QuickAddChapter_Click"
-                                                    Tag="{Binding}">
-                                                    <materialDesign:PackIcon Kind="Plus" 
-                                                                            Width="16" Height="16"
-                                                                            Foreground="{StaticResource Color.Gray.700}"/>
-                                                </Button>
-                                            </Grid>
-                                        </Border>
-                                        
-                                        <HierarchicalDataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=TreeViewItem}, Path=IsExpanded}" Value="True">
-                                                <DataTrigger.EnterActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <DoubleAnimation Storyboard.TargetName="ExpandIcon"
-                                                                        Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
-                                                                        To="90"
-                                                                        Duration="0:0:0.2"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </DataTrigger.EnterActions>
-                                                <DataTrigger.ExitActions>
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <DoubleAnimation Storyboard.TargetName="ExpandIcon"
-                                                                        Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
-                                                                        To="0"
-                                                                        Duration="0:0:0.2"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </DataTrigger.ExitActions>
-                                            </DataTrigger>
-                                            
-                                            <Trigger SourceName="VolumeContainer" Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="VolumeContainer" Property="Background" Value="{StaticResource Color.Gray.100}"/>
-                                                <Setter TargetName="QuickAddButton" Property="Visibility" Value="Visible"/>
-                                            </Trigger>
-                                        </HierarchicalDataTemplate.Triggers>
-                                    </HierarchicalDataTemplate>
-                                    
-                                    <!-- Chapter Template -->
-                                    <DataTemplate DataType="{x:Type local:Chapter}">
-                                        <Border Background="Transparent"
-                                            Padding="8,7"
-                                            Margin="0,1"
-                                            CornerRadius="4"
-                                            x:Name="ChapterContainer"
-                                            AllowDrop="True">
-                                            <Border.ContextMenu>
-                                                <ContextMenu>
-                                                    <MenuItem Header="Rename" Click="RenameChapter_Click">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="Pencil"/>
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                    <MenuItem Header="Duplicate" Click="DuplicateChapter_Click">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="ContentCopy"/>
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                    <Separator/>
-                                                    <MenuItem Header="Delete Chapter" Click="DeleteChapter_Click">
-                                                        <MenuItem.Icon>
-                                                            <materialDesign:PackIcon Kind="TrashCanOutline"/>
-                                                        </MenuItem.Icon>
-                                                    </MenuItem>
-                                                </ContextMenu>
-                                            </Border.ContextMenu>
-                                            
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Kind="FileDocumentOutline" 
-                                                                        Width="18" Height="18"
-                                                                        Foreground="{StaticResource Color.Gray.600}"
-                                                                        VerticalAlignment="Center"
-                                                                        Margin="0,0,10,0"/>
-                                                <TextBlock Text="{Binding Title}" 
-                                                        FontSize="13"
-                                                        Foreground="{StaticResource Color.Gray.600}"
-                                                        VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        
-                                        <DataTemplate.Triggers>
-                                            <Trigger SourceName="ChapterContainer" Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="ChapterContainer" Property="Background" Value="{StaticResource Color.Gray.100}"/>
-                                            </Trigger>
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </TreeView.Resources>
-                            </TreeView>
-                        </ScrollViewer>
+                        <!-- Structure Tree View -->
+                        <views:StructureTreeView Grid.Row="2"
+                                                x:Name="StructureTreeViewControl"
+                                                VolumeSelected="StructureTreeView_VolumeSelected"
+                                                ChapterSelected="StructureTreeView_ChapterSelected"
+                                                VolumeDeleted="StructureTreeView_VolumeDeleted"
+                                                ChapterDeleted="StructureTreeView_ChapterDeleted"
+                                                VolumeRenamed="StructureTreeView_VolumeRenamed"
+                                                ChapterRenamed="StructureTreeView_ChapterRenamed"/>
 
-                        <!-- Add Volume Button at Bottom -->
+                        <!-- Add Volume Button -->
                         <Border Grid.Row="3"
                             Background="{StaticResource Color.White}"
                             BorderBrush="{StaticResource Color.Gray.200}"
@@ -455,7 +190,7 @@
                 </Border>
             </Grid>
 
-            <!-- GridSplitter for Resizable Sidebar -->
+            <!-- GridSplitter -->
             <GridSplitter Grid.Column="1"
                          Width="5"
                          HorizontalAlignment="Stretch"
@@ -475,498 +210,41 @@
                 </GridSplitter.Style>
             </GridSplitter>
 
-            <!-- Flat Main Writing Area -->
+            <!-- Main Writing Area -->
             <Grid Grid.Column="2">
                 <Border Background="{StaticResource Color.White}"
                     BorderBrush="{StaticResource Color.Gray.200}"
                     BorderThickness="0,0,0,1"
                     Margin="0">
-                    <Grid x:Name="EditorGrid">
+                    <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <!-- Flat Chapter Header -->
-                        <Border x:Name="ChapterHeaderPanel"
-                            Grid.Row="2" 
-                            Background="{StaticResource Color.White}"
-                            Padding="32,12,32,12"
-                            BorderBrush="{StaticResource Color.Gray.200}"
-                            BorderThickness="0,0,0,0"
-                            Visibility="Collapsed">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
+                        <!-- Toolbar -->
+                        <views:WritingToolbar Grid.Row="0"
+                                            x:Name="WritingToolbar"
+                                            BoldClicked="WritingToolbar_BoldClicked"
+                                            ItalicClicked="WritingToolbar_ItalicClicked"
+                                            UnderlineClicked="WritingToolbar_UnderlineClicked"
+                                            InsertDividerClicked="WritingToolbar_InsertDividerClicked"
+                                            InsertHorizontalLineClicked="WritingToolbar_InsertHorizontalLineClicked"
+                                            AutoFormatClicked="WritingToolbar_AutoFormatClicked"
+                                            FontFamilyChanged="WritingToolbar_FontFamilyChanged"
+                                            FontSizeChanged="WritingToolbar_FontSizeChanged"/>
 
-                                <TextBox x:Name="ChapterTitleTextBox"
-                                        Grid.Column="0"
-                                        materialDesign:HintAssist.Hint="Untitled Chapter"
-                                        materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
-                                        FontSize="26"
-                                        FontWeight="Bold"
-                                        TextChanged="ChapterTitle_TextChanged"
-                                        VerticalAlignment="Center"
-                                        Margin="0,0,20,0"
-                                        Foreground="{StaticResource Color.Gray.900}"
-                                        Background="Transparent"
-                                        BorderThickness="0"
-                                        BorderBrush="Transparent"
-                                        CaretBrush="{StaticResource Color.White}"/>
+                        <!-- Statistics Panel -->
+                        <views:StatisticsPanel Grid.Row="1"
+                                             x:Name="StatisticsPanelControl"/>
 
-                                <!-- Focus Mode Toggle -->
-                                <ToggleButton Grid.Column="1"
-                                            x:Name="FocusModeToggle"
-                                            Width="40" Height="40"
-                                            Background="Transparent"
-                                            BorderBrush="{StaticResource Color.White}"
-                                            BorderThickness="2"
-                                            Foreground="{StaticResource Color.White}"
-                                            ToolTip="Focus Mode"
-                                            Checked="FocusMode_Toggled"
-                                            Unchecked="FocusMode_Toggled">
-                                    <ToggleButton.Style>
-                                        <Style TargetType="ToggleButton">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="ToggleButton">
-                                                        <Border Background="{TemplateBinding Background}"
-                                                            BorderBrush="{TemplateBinding BorderBrush}"
-                                                            BorderThickness="{TemplateBinding BorderThickness}"
-                                                            CornerRadius="4">
-                                                            <ContentPresenter HorizontalAlignment="Center" 
-                                                                            VerticalAlignment="Center"/>
-                                                        </Border>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                            <Style.Triggers>
-                                                <Trigger Property="IsChecked" Value="True">
-                                                    <Setter Property="Background" Value="{StaticResource Color.White}"/>
-                                                    <Setter Property="Foreground" Value="{StaticResource Color.Gray.800}"/>
-                                                </Trigger>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Opacity" Value="0.9"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </ToggleButton.Style>
-                                    <materialDesign:PackIcon Kind="EyeOff" Width="20" Height="20"/>
-                                </ToggleButton>
-                            </Grid>
-                        </Border>
-
-                        <!-- Flat Stats Bar -->
-                        <Border Grid.Row="1"
-                            Background="{StaticResource Color.White}"
-                            BorderBrush="{StaticResource Color.Gray.200}"
-                            BorderThickness="0,0,0,1"
-                            Padding="32,14"
-                            Visibility="Collapsed">
-                            <StackPanel Orientation="Horizontal">
-                                <!-- Word Count -->
-                                <Border Background="{StaticResource Color.Gray.100}"
-                                    BorderBrush="{StaticResource Color.Gray.200}"
-                                    BorderThickness="1"
-                                    CornerRadius="3"
-                                    Padding="10,6"
-                                    Margin="0,0,12,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="Counter"
-                                                            Width="16" Height="16"
-                                                            Foreground="{StaticResource Color.Gray.700}"
-                                                            VerticalAlignment="Center"
-                                                            Margin="0,0,6,0"/>
-                                        <TextBlock Text="0 words"
-                                                FontSize="13"
-                                                Foreground="{StaticResource Color.Gray.600}"
-                                                VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- Character Count -->
-                                <Border Background="{StaticResource Color.Gray.100}"
-                                    BorderBrush="{StaticResource Color.Gray.200}"
-                                    BorderThickness="1"
-                                    CornerRadius="3"
-                                    Padding="10,6"
-                                    Margin="0,0,12,0">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="FormatLetterCase"
-                                                            Width="16" Height="16"
-                                                            Foreground="{StaticResource Color.Gray.600}"
-                                                            VerticalAlignment="Center"
-                                                            Margin="0,0,6,0"/>
-                                        <TextBlock Text="0 chars"
-                                                FontSize="13"
-                                                Foreground="{StaticResource Color.Gray.600}"
-                                                VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- Reading Time -->
-                                <Border Background="{StaticResource Color.Gray.100}"
-                                    BorderBrush="{StaticResource Color.Gray.200}"
-                                    BorderThickness="1"
-                                    CornerRadius="3"
-                                    Padding="10,6">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="ClockOutline"
-                                                            Width="16" Height="16"
-                                                            Foreground="{StaticResource Color.Gray.500}"
-                                                            VerticalAlignment="Center"
-                                                            Margin="0,0,6,0"/>
-                                        <TextBlock Text="0 min read"
-                                                FontSize="13"
-                                                Foreground="{StaticResource Color.Gray.600}"
-                                                VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Flat Toolbar -->
-                        <Border Grid.Row="0"
-                            x:Name="ToolbarPanel"
-                            Background="{StaticResource Color.White}"
-                            BorderBrush="{StaticResource Color.Gray.200}"
-                            BorderThickness="0,0,0,1"
-                            Padding="32,10">
-                            <StackPanel Orientation="Horizontal">
-                                <!-- Font Family Selector -->
-                                <ComboBox x:Name="FontFamilyComboBox"
-                                         Width="160"
-                                         Margin="0,0,12,0"
-                                         ToolTip="Font Family"
-                                         SelectionChanged="FontFamily_Changed"
-                                         VerticalAlignment="Center">
-                                    <ComboBoxItem Content="Georgia" IsSelected="True"/>
-                                    <ComboBoxItem Content="Times New Roman"/>
-                                    <ComboBoxItem Content="Cambria"/>
-                                    <ComboBoxItem Content="Calibri"/>
-                                    <ComboBoxItem Content="Arial"/>
-                                    <ComboBoxItem Content="Verdana"/>
-                                    <ComboBoxItem Content="Courier New"/>
-                                    <ComboBoxItem Content="Consolas"/>
-                                </ComboBox>
-                                
-                                <!-- Font Size Selector -->
-                                <ComboBox x:Name="FontSizeComboBox"
-                                         Width="70"
-                                         Margin="0,0,16,0"
-                                         ToolTip="Font Size"
-                                         SelectionChanged="FontSize_Changed"
-                                         VerticalAlignment="Center">
-                                    <ComboBoxItem Content="12"/>
-                                    <ComboBoxItem Content="14"/>
-                                    <ComboBoxItem Content="16" IsSelected="True"/>
-                                    <ComboBoxItem Content="18"/>
-                                    <ComboBoxItem Content="20"/>
-                                    <ComboBoxItem Content="22"/>
-                                    <ComboBoxItem Content="24"/>
-                                </ComboBox>
-                                
-                                <Rectangle Width="1" Height="20" Fill="{StaticResource Color.Gray.200}" Margin="0,6"/>
-                                
-                                <!-- Formatting Buttons -->
-                                <Button x:Name="BoldButton"
-                                        Style="{StaticResource MaterialDesignFlatButton}"
-                                        ToolTip="Bold (Ctrl+B)"
-                                        Width="32" Height="32"
-                                        Padding="0"
-                                        Margin="16,0,4,0"
-                                        Click="Bold_Click">
-                                    <materialDesign:PackIcon Kind="FormatBold" Width="18" Height="18"/>
-                                </Button>
-                                <Button x:Name="ItalicButton"
-                                        Style="{StaticResource MaterialDesignFlatButton}"
-                                        ToolTip="Italic (Ctrl+I)"
-                                        Width="32" Height="32"
-                                        Padding="0"
-                                        Margin="0,0,4,0"
-                                        Click="Italic_Click">
-                                    <materialDesign:PackIcon Kind="FormatItalic" Width="18" Height="18"/>
-                                </Button>
-                                <Button x:Name="UnderlineButton"
-                                        Style="{StaticResource MaterialDesignFlatButton}"
-                                        ToolTip="Underline (Ctrl+U)"
-                                        Width="32" Height="32"
-                                        Padding="0"
-                                        Margin="0,0,16,0"
-                                        Click="Underline_Click">
-                                    <materialDesign:PackIcon Kind="FormatUnderline" Width="18" Height="18"/>
-                                </Button>
-
-                                <Rectangle Width="1" Height="20" Fill="{StaticResource Color.Gray.200}" Margin="0,6"/>
-
-                                <!-- Insert Buttons -->
-                                <Button Style="{StaticResource MaterialDesignFlatButton}"
-                                        ToolTip="Insert Scene Break (***)"
-                                        Width="32" Height="32"
-                                        Padding="0"
-                                        Margin="16,0,4,0"
-                                        Click="InsertDivider_Click">
-                                    <materialDesign:PackIcon Kind="Asterisk" Width="18" Height="18"/>
-                                </Button>
-                                <Button Style="{StaticResource MaterialDesignFlatButton}"
-                                        ToolTip="Insert Horizontal Line"
-                                        Width="32" Height="32"
-                                        Padding="0"
-                                        Margin="0,0,16,0"
-                                        Click="InsertHorizontalLine_Click">
-                                    <materialDesign:PackIcon Kind="Minus" Width="18" Height="18"/>
-                                </Button>
-                                
-                                <Rectangle Width="1" Height="20" Fill="{StaticResource Color.Gray.200}" Margin="0,6"/>
-                                
-                                <!-- Auto Format Button -->
-                                <Button Style="{StaticResource MaterialDesignFlatButton}"
-                                        ToolTip="Auto-Format Document (Fix indentation, spacing, dialogue)"
-                                        Height="32"
-                                        Padding="12,0"
-                                        Margin="16,0,0,0"
-                                        Click="AutoFormat_Click">
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon Kind="AutoFix" 
-                                                                Width="18" Height="18"
-                                                                VerticalAlignment="Center"
-                                                                Margin="0,0,6,0"/>
-                                        <TextBlock Text="Auto Format" 
-                                                  FontSize="13"
-                                                  VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Flat Writing Area -->
-                        <Grid Grid.Row="3" 
-                            x:Name="WritingAreaContainer"
-                            Background="{StaticResource Color.White}"
-                            RenderTransformOrigin="0,0">
-                            <Grid.RenderTransform>
-                                <TranslateTransform X="0" Y="0"/>
-                            </Grid.RenderTransform>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            
-                            <RichTextBox Grid.Row="0"
-                                    x:Name="MainWritingTextBox"
-                                    AcceptsReturn="True" 
-                                    VerticalScrollBarVisibility="Auto"
-                                    FontSize="16"
-                                    FontFamily="Georgia, Cambria, 'Times New Roman'"
-                                    SpellCheck.IsEnabled="True"
-                                    TextChanged="ChapterContent_TextChanged"
-                                    PreviewKeyDown="MainWritingTextBox_PreviewKeyDown"
-                                    VerticalContentAlignment="Top"
-                                    Padding="32,24"
-                                    BorderThickness="0"
-                                    Background="Transparent"
-                                    Foreground="{StaticResource Color.Gray.900}">
-                                <RichTextBox.Resources>
-                                    <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
-                                </RichTextBox.Resources>
-                                <FlowDocument PagePadding="0"/>
-                            </RichTextBox>
-                            
-                            <!-- Bottom Status Bar Embedded in Writing Area -->
-                            <Border Grid.Row="1"
-                                Background="{StaticResource Color.White}"
-                                BorderBrush="{StaticResource Color.Gray.200}"
-                                BorderThickness="0,1,0,0"
-                                Padding="24,12">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    
-                                    <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                        <!-- Status Message with Icon -->
-                                        <Border Background="{StaticResource Color.Gray.100}"
-                                               BorderBrush="{StaticResource Color.Gray.200}"
-                                               BorderThickness="1"
-                                               CornerRadius="3"
-                                               Padding="8,4"
-                                               Margin="0,0,12,0">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Kind="CheckCircle"
-                                                                        Width="14" Height="14"
-                                                                        Foreground="{StaticResource Color.Green}"
-                                                                        VerticalAlignment="Center"
-                                                                        Margin="0,0,6,0"/>
-                                                <TextBlock x:Name="StatusTextBlock"
-                                                        Text="Ready"
-                                                        FontSize="12"
-                                                        Foreground="{StaticResource Color.Gray.700}"
-                                                        FontWeight="Medium"
-                                                        VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        
-                                        <!-- Word Count with Icon -->
-                                        <Border Background="Transparent"
-                                               Padding="8,4"
-                                               Margin="0,0,8,0">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Kind="Counter"
-                                                                        Width="14" Height="14"
-                                                                        Foreground="{StaticResource Color.Gray.500}"
-                                                                        VerticalAlignment="Center"
-                                                                        Margin="0,0,6,0"/>
-                                                <TextBlock x:Name="WordCountChip"
-                                                        Text="0 words"
-                                                        FontSize="12"
-                                                        Foreground="{StaticResource Color.Gray.600}"
-                                                        VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        
-                                        <!-- Character Count with Icon -->
-                                        <Border Background="Transparent"
-                                               Padding="8,4"
-                                               Margin="0,0,8,0">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Kind="FormatLetterCase"
-                                                                        Width="14" Height="14"
-                                                                        Foreground="{StaticResource Color.Gray.500}"
-                                                                        VerticalAlignment="Center"
-                                                                        Margin="0,0,6,0"/>
-                                                <TextBlock x:Name="CharCountChip"
-                                                        Text="0 chars"
-                                                        FontSize="12"
-                                                        Foreground="{StaticResource Color.Gray.600}"
-                                                        VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        
-                                        <!-- Reading Time with Icon -->
-                                        <Border Background="Transparent"
-                                               Padding="8,4">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Kind="ClockOutline"
-                                                                        Width="14" Height="14"
-                                                                        Foreground="{StaticResource Color.Gray.500}"
-                                                                        VerticalAlignment="Center"
-                                                                        Margin="0,0,6,0"/>
-                                                <TextBlock x:Name="ReadingTimeChip"
-                                                        Text="0 min read"
-                                                        FontSize="12"
-                                                        Foreground="{StaticResource Color.Gray.600}"
-                                                        VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                    </StackPanel>
-                                    
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                        <!-- Autosave Status -->
-                                        <Border Background="Transparent"
-                                               Padding="8,4"
-                                               Margin="0,0,12,0">
-                                            <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Kind="CloudCheckOutline"
-                                                                        Width="14" Height="14"
-                                                                        Foreground="{StaticResource Color.Gray.500}"
-                                                                        VerticalAlignment="Center"
-                                                                        Margin="0,0,6,0"/>
-                                                <TextBlock x:Name="AutoSaveStatusTextBlock"
-                                                        Text="Autosave: On"
-                                                        FontSize="12"
-                                                        Foreground="{StaticResource Color.Gray.600}"
-                                                        VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Border>
-                                        
-                                        <!-- Last Saved -->
-                                        <Border Background="Transparent"
-                                               Padding="8,4">
-                                            <TextBlock x:Name="LastSavedTextBlock"
-                                                    Text=""
-                                                    FontSize="12"
-                                                    Foreground="{StaticResource Color.Gray.500}"
-                                                    FontStyle="Italic"
-                                                    VerticalAlignment="Center"/>
-                                        </Border>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </Grid>
-
-                        <!-- Flat Empty State -->
-                        <Grid x:Name="EmptyStatePanel"
-                            Grid.Row="0"
-                            Grid.RowSpan="4"
-                            Background="{StaticResource Color.White}"
-                            Visibility="Visible">
-                            <StackPanel VerticalAlignment="Center"
-                                    HorizontalAlignment="Center">
-                                <materialDesign:PackIcon Kind="Feather"
-                                                    Width="100" Height="100"
-                                                    HorizontalAlignment="Center"
-                                                    Foreground="{StaticResource Color.Gray.400}"
-                                                    Opacity="0.2"/>
-                                <TextBlock x:Name="EmptyStateTitle"
-                                        Text="Ready to write your story?"
-                                        FontSize="24"
-                                        FontWeight="SemiBold"
-                                        Foreground="{StaticResource Color.Gray.900}"
-                                        HorizontalAlignment="Center"
-                                        Margin="0,24,0,8"/>
-                                <TextBlock x:Name="EmptyStateMessage"
-                                        Text="Right-click in the sidebar to create volumes and chapters"
-                                        FontSize="14"
-                                        Foreground="{StaticResource Color.Gray.600}"
-                                        HorizontalAlignment="Center"
-                                        TextWrapping="Wrap"
-                                        TextAlignment="Center"
-                                        MaxWidth="400"/>
-                                
-                                <StackPanel x:Name="EmptyStateActions"
-                                        Orientation="Horizontal"
-                                        HorizontalAlignment="Center"
-                                        Margin="0,32,0,0">
-                                    <Button Content="CREATE VOLUME"
-                                        Click="AddVolume_Click"
-                                        Height="40"
-                                        Margin="0,0,12,0"
-                                        FontSize="13"
-                                        FontWeight="SemiBold"
-                                        Background="{StaticResource Color.Gray.800}"
-                                        Foreground="{StaticResource Color.White}"
-                                        BorderThickness="0"
-                                        Cursor="Hand">
-                                        <Button.Style>
-                                            <Style TargetType="Button">
-                                                <Setter Property="Template">
-                                                    <Setter.Value>
-                                                        <ControlTemplate TargetType="Button">
-                                                            <Border Background="{TemplateBinding Background}"
-                                                                CornerRadius="4"
-                                                                Padding="20,0">
-                                                                <ContentPresenter HorizontalAlignment="Center" 
-                                                                                VerticalAlignment="Center"/>
-                                                            </Border>
-                                                        </ControlTemplate>
-                                                    </Setter.Value>
-                                                </Setter>
-                                                <Style.Triggers>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource Color.Gray.700}"/>
-                                                    </Trigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Button.Style>
-                                    </Button>
-                                </StackPanel>
-                            </StackPanel>
-                        </Grid>
+                        <!-- Chapter Editor -->
+                        <views:ChapterEditor Grid.Row="2"
+                                           x:Name="ChapterEditorControl"
+                                           ChapterTitleChanged="ChapterEditor_ChapterTitleChanged"
+                                           ChapterContentChanged="ChapterEditor_ChapterContentChanged"
+                                           FocusModeToggled="ChapterEditor_FocusModeToggled"/>
                     </Grid>
                 </Border>
             </Grid>
