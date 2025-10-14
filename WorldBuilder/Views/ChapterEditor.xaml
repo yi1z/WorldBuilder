@@ -1,0 +1,143 @@
+<UserControl x:Class="WorldBuilder.Views.ChapterEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="800">
+    
+    <Grid x:Name="EditorGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Chapter Title -->
+        <Border Grid.Row="0"
+            Background="{StaticResource Color.White}"
+            Padding="32,12,32,12"
+            BorderBrush="{StaticResource Color.Gray.200}"
+            BorderThickness="0,0,0,0"
+            Visibility="Collapsed"
+            x:Name="ChapterHeaderPanel">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox x:Name="ChapterTitleTextBox"
+                        Grid.Column="0"
+                        materialDesign:HintAssist.Hint="Untitled Chapter"
+                        materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                        FontSize="26"
+                        FontWeight="Bold"
+                        VerticalAlignment="Center"
+                        Margin="0,0,20,0"
+                        Foreground="{StaticResource Color.Gray.900}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        BorderBrush="Transparent"
+                        CaretBrush="{StaticResource Color.White}"/>
+
+                <!-- Focus Mode Toggle -->
+                <ToggleButton Grid.Column="1"
+                            x:Name="FocusModeToggle"
+                            Width="40" Height="40"
+                            Background="Transparent"
+                            BorderBrush="{StaticResource Color.White}"
+                            BorderThickness="2"
+                            Foreground="{StaticResource Color.White}"
+                            ToolTip="Focus Mode">
+                    <ToggleButton.Style>
+                        <Style TargetType="ToggleButton">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="4">
+                                            <ContentPresenter HorizontalAlignment="Center" 
+                                                            VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource Color.White}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource Color.Gray.800}"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Opacity" Value="0.9"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ToggleButton.Style>
+                    <materialDesign:PackIcon Kind="EyeOff" Width="20" Height="20"/>
+                </ToggleButton>
+            </Grid>
+        </Border>
+
+        <!-- Writing Area -->
+        <Grid Grid.Row="1" 
+            x:Name="WritingAreaContainer"
+            Background="{StaticResource Color.White}"
+            RenderTransformOrigin="0,0">
+            <Grid.RenderTransform>
+                <TranslateTransform X="0" Y="0"/>
+            </Grid.RenderTransform>
+            
+            <RichTextBox x:Name="MainWritingTextBox"
+                    AcceptsReturn="True" 
+                    VerticalScrollBarVisibility="Auto"
+                    FontSize="16"
+                    FontFamily="Georgia, Cambria, 'Times New Roman'"
+                    SpellCheck.IsEnabled="True"
+                    VerticalContentAlignment="Top"
+                    Padding="32,24"
+                    BorderThickness="0"
+                    Background="Transparent"
+                    Foreground="{StaticResource Color.Gray.900}">
+                <RichTextBox.Resources>
+                    <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+                </RichTextBox.Resources>
+                <FlowDocument PagePadding="0"/>
+            </RichTextBox>
+        </Grid>
+
+        <!-- Empty State -->
+        <Grid x:Name="EmptyStatePanel"
+            Grid.Row="0"
+            Grid.RowSpan="2"
+            Background="{StaticResource Color.White}"
+            Visibility="Visible">
+            <StackPanel VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <materialDesign:PackIcon Kind="Feather"
+                                    Width="100" Height="100"
+                                    HorizontalAlignment="Center"
+                                    Foreground="{StaticResource Color.Gray.400}"
+                                    Opacity="0.2"/>
+                <TextBlock x:Name="EmptyStateTitle"
+                    Text="Ready to write your story?"
+                    FontSize="24"
+                    FontWeight="SemiBold"
+                    Foreground="{StaticResource Color.Gray.900}"
+                    HorizontalAlignment="Center"
+                    Margin="0,24,0,8"/>
+                <TextBlock x:Name="EmptyStateMessage"
+                    Text="Right-click in the sidebar to create volumes and chapters"
+                    FontSize="14"
+                    Foreground="{StaticResource Color.Gray.600}"
+                    HorizontalAlignment="Center"
+                    TextWrapping="Wrap"
+                    TextAlignment="Center"
+                    MaxWidth="400"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
+

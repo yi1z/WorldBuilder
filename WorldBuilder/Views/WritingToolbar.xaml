@@ -1,0 +1,116 @@
+<UserControl x:Class="WorldBuilder.Views.WritingToolbar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d" 
+             d:DesignHeight="60" d:DesignWidth="800">
+    
+    <Border Background="{StaticResource Color.White}"
+        BorderBrush="{StaticResource Color.Gray.200}"
+        BorderThickness="0,0,0,1"
+        Padding="32,10">
+        <StackPanel Orientation="Horizontal">
+            <!-- Font Family Selector -->
+            <ComboBox x:Name="FontFamilyComboBox"
+                     Width="160"
+                     Margin="0,0,12,0"
+                     ToolTip="Font Family"
+                     VerticalAlignment="Center">
+                <ComboBoxItem Content="Georgia" IsSelected="True"/>
+                <ComboBoxItem Content="Times New Roman"/>
+                <ComboBoxItem Content="Cambria"/>
+                <ComboBoxItem Content="Calibri"/>
+                <ComboBoxItem Content="Arial"/>
+                <ComboBoxItem Content="Verdana"/>
+                <ComboBoxItem Content="Courier New"/>
+                <ComboBoxItem Content="Consolas"/>
+            </ComboBox>
+            
+            <!-- Font Size Selector -->
+            <ComboBox x:Name="FontSizeComboBox"
+                     Width="70"
+                     Margin="0,0,16,0"
+                     ToolTip="Font Size"
+                     VerticalAlignment="Center">
+                <ComboBoxItem Content="12"/>
+                <ComboBoxItem Content="14"/>
+                <ComboBoxItem Content="16" IsSelected="True"/>
+                <ComboBoxItem Content="18"/>
+                <ComboBoxItem Content="20"/>
+                <ComboBoxItem Content="22"/>
+                <ComboBoxItem Content="24"/>
+            </ComboBox>
+            
+            <Rectangle Width="1" Height="20" Fill="{StaticResource Color.Gray.200}" Margin="0,6"/>
+            
+            <!-- Formatting Buttons -->
+            <Button x:Name="BoldButton"
+                    Style="{StaticResource MaterialDesignFlatButton}"
+                    ToolTip="Bold (Ctrl+B)"
+                    Width="32" Height="32"
+                    Padding="0"
+                    Margin="16,0,4,0">
+                <materialDesign:PackIcon Kind="FormatBold" Width="18" Height="18"/>
+            </Button>
+            <Button x:Name="ItalicButton"
+                    Style="{StaticResource MaterialDesignFlatButton}"
+                    ToolTip="Italic (Ctrl+I)"
+                    Width="32" Height="32"
+                    Padding="0"
+                    Margin="0,0,4,0">
+                <materialDesign:PackIcon Kind="FormatItalic" Width="18" Height="18"/>
+            </Button>
+            <Button x:Name="UnderlineButton"
+                    Style="{StaticResource MaterialDesignFlatButton}"
+                    ToolTip="Underline (Ctrl+U)"
+                    Width="32" Height="32"
+                    Padding="0"
+                    Margin="0,0,16,0">
+                <materialDesign:PackIcon Kind="FormatUnderline" Width="18" Height="18"/>
+            </Button>
+
+            <Rectangle Width="1" Height="20" Fill="{StaticResource Color.Gray.200}" Margin="0,6"/>
+
+            <!-- Insert Buttons -->
+            <Button x:Name="InsertDividerButton"
+                    Style="{StaticResource MaterialDesignFlatButton}"
+                    ToolTip="Insert Scene Break (***)"
+                    Width="32" Height="32"
+                    Padding="0"
+                    Margin="16,0,4,0">
+                <materialDesign:PackIcon Kind="Asterisk" Width="18" Height="18"/>
+            </Button>
+            <Button x:Name="InsertHorizontalLineButton"
+                    Style="{StaticResource MaterialDesignFlatButton}"
+                    ToolTip="Insert Horizontal Line"
+                    Width="32" Height="32"
+                    Padding="0"
+                    Margin="0,0,16,0">
+                <materialDesign:PackIcon Kind="Minus" Width="18" Height="18"/>
+            </Button>
+            
+            <Rectangle Width="1" Height="20" Fill="{StaticResource Color.Gray.200}" Margin="0,6"/>
+            
+            <!-- Auto Format Button -->
+            <Button x:Name="AutoFormatButton"
+                    Style="{StaticResource MaterialDesignFlatButton}"
+                    ToolTip="Auto-Format Document (Fix indentation, spacing, dialogue)"
+                    Height="32"
+                    Padding="12,0"
+                    Margin="16,0,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <materialDesign:PackIcon Kind="AutoFix" 
+                                            Width="18" Height="18"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,6,0"/>
+                    <TextBlock Text="Auto Format" 
+                              FontSize="13"
+                              VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+    </Border>
+</UserControl>
+

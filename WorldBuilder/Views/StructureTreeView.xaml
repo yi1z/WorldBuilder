@@ -1,0 +1,261 @@
+<UserControl x:Class="WorldBuilder.Views.StructureTreeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:WorldBuilder.Models"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="300">
+    
+    <UserControl.Resources>
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource ModernScrollBar}"/>
+    </UserControl.Resources>
+    
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  Margin="0"
+                  Focusable="False">
+        <TreeView x:Name="TreeViewControl"
+                  Margin="12,0"
+                  Background="Transparent"
+                  BorderThickness="0"
+                  Focusable="True"
+                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <TreeView.ItemContainerStyle>
+                <Style TargetType="TreeViewItem">
+                    <Setter Property="IsExpanded" Value="False"/>
+                    <Setter Property="Focusable" Value="True"/>
+                    <EventSetter Event="PreviewMouseLeftButtonDown" Handler="TreeViewItem_PreviewMouseLeftButtonDown"/>
+                    <EventSetter Event="PreviewMouseLeftButtonUp" Handler="TreeViewItem_PreviewMouseLeftButtonUp"/>
+                    <EventSetter Event="PreviewMouseMove" Handler="TreeViewItem_PreviewMouseMove"/>
+                    <EventSetter Event="Drop" Handler="TreeViewItem_Drop"/>
+                    <EventSetter Event="DragOver" Handler="TreeViewItem_DragOver"/>
+                    <EventSetter Event="DragLeave" Handler="TreeViewItem_DragLeave"/>
+                    <EventSetter Event="GiveFeedback" Handler="TreeViewItem_GiveFeedback"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TreeViewItem">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition/>
+                                    </Grid.RowDefinitions>
+                                    
+                                    <Border x:Name="TopDropIndicator"
+                                        Grid.Row="0"
+                                        Height="4"
+                                        Background="#FF2196F3"
+                                        Margin="0,-4,0,0"
+                                        HorizontalAlignment="Stretch"
+                                        Visibility="Collapsed"
+                                        Opacity="0"
+                                        Panel.ZIndex="1000"
+                                        VerticalAlignment="Top"/>
+                                    
+                                    <Border Name="Bd"
+                                        Grid.Row="0"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        Padding="0"
+                                        Opacity="1">
+                                        <ContentPresenter Name="PART_Header"
+                                                        ContentSource="Header"
+                                                        HorizontalAlignment="Stretch"/>
+                                    </Border>
+                                    
+                                    <ItemsPresenter Name="ItemsHost"
+                                                Grid.Row="1"
+                                                Margin="20,0,0,0"/>
+                                    
+                                    <Border x:Name="BottomDropIndicator"
+                                        Grid.Row="1"
+                                        Height="4"
+                                        Background="#FF2196F3"
+                                        Margin="0,0,0,-4"
+                                        HorizontalAlignment="Stretch"
+                                        Visibility="Collapsed"
+                                        Opacity="0"
+                                        VerticalAlignment="Bottom"
+                                        Panel.ZIndex="1000"/>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsExpanded" Value="False">
+                                        <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource Color.Gray.100}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </TreeView.ItemContainerStyle>
+            
+            <TreeView.Resources>
+                <HierarchicalDataTemplate DataType="{x:Type local:Volume}" 
+                                        ItemsSource="{Binding Chapters}">
+                    <Border Background="Transparent"
+                        Padding="0"
+                        Margin="0,2"
+                        CornerRadius="4"
+                        x:Name="VolumeContainer"
+                        AllowDrop="True">
+                        <Border.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Add Chapter" Click="AddChapterToVolume_Click">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Plus"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Header="Rename" Click="RenameVolume_Click">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Pencil"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Delete Volume" Click="DeleteVolume_Click">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="TrashCanOutline"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </Border.ContextMenu>
+                        
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <materialDesign:PackIcon Grid.Column="0"
+                                                x:Name="ExpandIcon"
+                                                Kind="ChevronRight"
+                                                Width="18" Height="18"
+                                                Foreground="{StaticResource Color.Gray.700}"
+                                                VerticalAlignment="Center"
+                                                Margin="8,0,4,0"
+                                                RenderTransformOrigin="0.5,0.5">
+                                <materialDesign:PackIcon.RenderTransform>
+                                    <RotateTransform Angle="0"/>
+                                </materialDesign:PackIcon.RenderTransform>
+                            </materialDesign:PackIcon>
+                            
+                            <StackPanel Grid.Column="1" 
+                                    Orientation="Horizontal"
+                                    Margin="4,8">
+                                <materialDesign:PackIcon Kind="BookMultiple" 
+                                                        Width="20" Height="20"
+                                                        Foreground="{StaticResource Color.Gray.700}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding Title}" 
+                                        FontSize="14" 
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource Color.Gray.900}"
+                                        VerticalAlignment="Center"/>
+                            </StackPanel>
+                            
+                            <Button Grid.Column="2"
+                                x:Name="QuickAddButton"
+                                Style="{StaticResource MaterialDesignFlatButton}"
+                                Width="28" Height="28"
+                                Padding="0"
+                                Margin="0,0,4,0"
+                                ToolTip="Add Chapter"
+                                Visibility="Collapsed"
+                                Click="QuickAddChapter_Click"
+                                Tag="{Binding}">
+                                <materialDesign:PackIcon Kind="Plus" 
+                                                        Width="16" Height="16"
+                                                        Foreground="{StaticResource Color.Gray.700}"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+                    
+                    <HierarchicalDataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=TreeViewItem}, Path=IsExpanded}" Value="True">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ExpandIcon"
+                                                    Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                    To="90"
+                                                    Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ExpandIcon"
+                                                    Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                    To="0"
+                                                    Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                        
+                        <Trigger SourceName="VolumeContainer" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="VolumeContainer" Property="Background" Value="{StaticResource Color.Gray.100}"/>
+                            <Setter TargetName="QuickAddButton" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </HierarchicalDataTemplate.Triggers>
+                </HierarchicalDataTemplate>
+                
+                <DataTemplate DataType="{x:Type local:Chapter}">
+                    <Border Background="Transparent"
+                        Padding="8,7"
+                        Margin="0,1"
+                        CornerRadius="4"
+                        x:Name="ChapterContainer"
+                        AllowDrop="True">
+                        <Border.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Rename" Click="RenameChapter_Click">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Pencil"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Duplicate" Click="DuplicateChapter_Click">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="ContentCopy"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Header="Delete Chapter" Click="DeleteChapter_Click">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="TrashCanOutline"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </Border.ContextMenu>
+                        
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FileDocumentOutline" 
+                                                    Width="18" Height="18"
+                                                    Foreground="{StaticResource Color.Gray.600}"
+                                                    VerticalAlignment="Center"
+                                                    Margin="0,0,10,0"/>
+                            <TextBlock Text="{Binding Title}" 
+                                    FontSize="13"
+                                    Foreground="{StaticResource Color.Gray.600}"
+                                    VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <DataTemplate.Triggers>
+                        <Trigger SourceName="ChapterContainer" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ChapterContainer" Property="Background" Value="{StaticResource Color.Gray.100}"/>
+                        </Trigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </TreeView.Resources>
+        </TreeView>
+    </ScrollViewer>
+</UserControl>
+
