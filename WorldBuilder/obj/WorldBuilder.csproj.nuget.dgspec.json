@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\v2-Za\\Desktop\\Work\\WorldBuilder\\WorldBuilder\\WorldBuilder.csproj": {}
+    "C:\\Users\\v2-Za\\OneDrive\\桌面\\Work\\WorldBuilder\\WorldBuilder\\WorldBuilder.csproj": {}
   },
   "projects": {
-    "C:\\Users\\v2-Za\\Desktop\\Work\\WorldBuilder\\WorldBuilder\\WorldBuilder.csproj": {
+    "C:\\Users\\v2-Za\\OneDrive\\桌面\\Work\\WorldBuilder\\WorldBuilder\\WorldBuilder.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\v2-Za\\Desktop\\Work\\WorldBuilder\\WorldBuilder\\WorldBuilder.csproj",
+        "projectUniqueName": "C:\\Users\\v2-Za\\OneDrive\\桌面\\Work\\WorldBuilder\\WorldBuilder\\WorldBuilder.csproj",
         "projectName": "WorldBuilder",
-        "projectPath": "C:\\Users\\v2-Za\\Desktop\\Work\\WorldBuilder\\WorldBuilder\\WorldBuilder.csproj",
+        "projectPath": "C:\\Users\\v2-Za\\OneDrive\\桌面\\Work\\WorldBuilder\\WorldBuilder\\WorldBuilder.csproj",
         "packagesPath": "C:\\Users\\v2-Za\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\v2-Za\\Desktop\\Work\\WorldBuilder\\WorldBuilder\\obj\\",
+        "outputPath": "C:\\Users\\v2-Za\\OneDrive\\桌面\\Work\\WorldBuilder\\WorldBuilder\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\v2-Za\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -72,7 +72,7 @@
               "privateAssets": "none"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.305/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

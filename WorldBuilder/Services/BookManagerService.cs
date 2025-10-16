@@ -47,7 +47,15 @@ public class BookManagerService
             {
                 // Check for legacy autosave file and migrate
                 await MigrateLegacyDataAsync();
-                return await GetAllBooksAsync();
+                
+                // If no legacy data was migrated, create an empty index file
+                if (!File.Exists(_booksIndexFile))
+                {
+                    var emptyBooks = new List<Book>();
+                    string emptyJson = JsonSerializer.Serialize(emptyBooks, _jsonOptions);
+                    await File.WriteAllTextAsync(_booksIndexFile, emptyJson);
+                    return emptyBooks;
+                }
             }
 
             string json = await File.ReadAllTextAsync(_booksIndexFile);

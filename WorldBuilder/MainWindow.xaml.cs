@@ -17,11 +17,28 @@ public partial class MainWindow : Window
     private DateTime _lastSaveTime = DateTime.MinValue;
     private bool _isNavigating = false;
 
-    public MainWindow(Book book)
+    public MainWindow(Book? book = null)
     {
         InitializeComponent();
         
-        _currentBook = book ?? throw new ArgumentNullException(nameof(book));
+        // Handle null book gracefully by creating a default book
+        if (book == null)
+        {
+            _currentBook = new Book
+            {
+                Id = Guid.NewGuid().ToString(),
+                Title = "Untitled Book",
+                Author = "Unknown Author",
+                Description = "New book created",
+                CreatedDate = DateTime.Now,
+                LastModified = DateTime.Now
+            };
+        }
+        else
+        {
+            _currentBook = book;
+        }
+        
         _bookManager = new BookManagerService();
         
         // Update window title with book name
